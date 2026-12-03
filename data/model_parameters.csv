@@ -1,0 +1,19 @@
+parameter,value,unit
+feed_basis,100,kg
+specialized_temperature,400,degrees F
+fixed_joint_temperature,400,degrees F
+aaf_density,760,kg/m3
+rd_density,780,kg/m3
+naphtha_density,740,kg/m3
+hydrogen_price,0.80,2025 USD/lb
+annual_discount_rate,0.12,fraction
+incremental_capex,20000000,2025 USD
+capex_reference_volume_capacity,100000000,US gal/year
+annual_feed_mass_throughput,,kg/year
+start_year,2029,calendar year
+months,240,months
+burn_in,400,months
+independent_paths,500,paths
+total_paths,1000,paths
+r_seed,20261029,integer
+illustrative_path_id,700,one-based index

@@ -1,0 +1,123 @@
+RD vs AAF | Inputs for the revised Methods
+Access date for all source material listed below: 2026-12-03 (Mexico City).
+
+1. EIA AEO 2026 projected fuel prices
+https://www.eia.gov/outlooks/aeo/excel/aeotab12.xlsx
+https://www.eia.gov/outlooks/aeo/excel/sidecases/highogs/aeotab12.xlsx
+https://www.eia.gov/outlooks/aeo/excel/sidecases/lowogs/aeotab12.xlsx
+Inputs: data/aeo2026_fuel_anchors.csv
+Table 12, Petroleum and Other Liquids Prices, Transportation rows 39–41:
+motor gasoline, kerosene-type jet fuel, on-road distillate diesel. Year
+headings in row 10. Prices are already in 2025 USD per US gallon.
+For every 2029–2048 fuel-year, assign High Oil and Gas Supply to p05,
+Counterfactual Baseline to p50, Low Oil and Gas Supply to p95. All 60
+fuel-year triples have strictly ordered positive prices. These are the
+study's percentile assignments. Hold each annual anchor constant within
+the calendar year. Earlier Table 3 inputs are superseded by Table 12.
+
+2. USDA soybean oil price projection
+https://www.ers.usda.gov/media/20856/oce-2026-1.pdf#page=49
+Inputs: data/usda_soybean_oil_prices.csv
+USDA Agricultural Projections to 2035, OCE-2026-1 (February 2026),
+Table 11, printed p. 43, PDF p. 49. Soybean oil price row, nominal USD/lb,
+2024/25–2035/36. Assign each quoted price to its October–September marketing
+year. Deflate month by month using the calendar-year GDP index below.
+Carry September 2036's real price forward from October 2036 onward.
+
+3. EIA AEO 2026 GDP price index for projected soybean oil
+https://www.eia.gov/outlooks/aeo/excel/aeotab20.xlsx
+Inputs: data/aeo2026_gdp_price_index.csv
+Table 20, Macroeconomic Indicators, Counterfactual Baseline, row 26,
+GDP Chain-type Price Index (2012=1.000). Convert a quoted nominal USD/lb
+price in calendar year y to 2025 USD/lb by multiplying by index(2025)/index(y).
+
+4. EIA historical monthly U.S. Gulf Coast spot fuel prices
+https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=eer_epmru_pf4_rgc_dpg&f=M
+https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=eer_epd2dxl0_pf4_rgc_dpg&f=M
+https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=eer_epjk_pf4_rgc_dpg&f=M
+Inputs: data/historical_fuel_and_cpi.csv
+Extracted published monthly nominal USD/US gallon values for conventional
+regular gasoline, ultra-low-sulfur No. 2 diesel, and kerosene-type jet fuel.
+Use the complete 232-month common sample, June 2006–September 2025. The
+published HTML tables supply all six observations absent in the linked XLS
+downloads. No imputation was applied.
+
+5. BLS historical CPI-U
+https://download.bls.gov/pub/time.series/cu/cu.data.1.AllItems
+https://www.bls.gov/cpi/factsheets/cpi-series-ids.htm
+Series CUUR0000SA0, all items, U.S. city average, not seasonally adjusted,
+1982–84=100. Monthly periods M01–M12 matched to the same 232 months as spot
+prices in historical_fuel_and_cpi.csv. Annual period M13 is outside the
+fit. Divide the nominal fuel price by the monthly CPI before taking logs.
+Multiplying by any fixed base index leaves the calendar-month-adjusted
+ranks invariant. A cross-check with these snapshots gives innovation
+correlations of 0.729 (gasoline/diesel), 0.731 (gasoline/jet), and 0.934
+(diesel/jet). The corresponding Methods values are 0.733, 0.731, and
+0.940. Re-estimate from the bundled inputs in R before finalizing Methods.
+
+6. Public and private refinery engineering inputs
+Public: data/public_hysys_yields.csv
+https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121
+Rosales Calderon et al. (2024), section D.3, Figures D-2 and D-3
+(printed pp. 104–105; PDF pp. 121–122). The CSV contains approximate
+digitizations of the four visible settings per figure. Values were
+read by calibrating the marker positions against the linear axes.
+Where a naphtha marker is obscured, the trace at the corresponding
+setting was used. Near-zero naphtha estimates are especially sensitive
+to line thickness. Product yields in weight percent are recorded as
+kg product per 100 kg feed. D-2's diesel-only recovery configuration
+has no separately recovered jet product. Conversion identifies the
+published settings. Temperatures are absent from these figures.
+LPG and fuel gas are plotted but have no separate revenue term in the
+Methods. The dashed scenario lines are not additional marked data points.
+
+For the public comparison, use the visible RD maximum in D-2 for the
+specialized benchmark, the visible RD maximum in D-3 for the fixed joint
+benchmark, and all four D-3 settings for the flexible joint plant. Among
+the four joint settings, the RD, jet and naphtha maxima are the first,
+second and fourth markers, respectively. The public input resolves
+these maxima among the marked settings only. It contains no private
+HYSYS values. Hydrogen is estimated from Figure 9 in section 3.3
+(printed p. 26; PDF p. 43) using the report's two operating points:
+about 63% conversion at 4.0 kg H2 per 100 kg feed and about 73% at
+4.5 kg. Table G-1 (printed p. 118) confirms the two hydrogen quantities.
+https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=43
+For conversion c in percentage points, hydrogen_kg = 4 + 0.05*(c - 63).
+We apply this common line to both configurations. The CSV flags points
+within 63–73% as interpolated, and points outside that interval as
+extrapolated. The highest-naphtha points are extrapolations. The extra
+decimal places preserve the formula output for reproducibility and do
+not indicate measurement precision. At the Methods' hydrogen price,
+cost per 100 kg feed equals hydrogen_kg × 2.20462262185 × 0.80.
+
+Run or source code/load_hysys.R from the package root. It provides one input
+selection and returns the same engineering units in either mode. The
+public mode uses the published four-point joint choice set. The private
+mode uses the restricted 17-point joint choice set and the two 400 F
+benchmarks. Compare modes on identical price draws and policy schedules
+to measure the combined effect of the grid and hydrogen assumptions.
+
+7. Hydrogen, incremental capital, and common throughput
+https://docs.nlr.gov/docs/fy24osti/87803.pdf
+Rosales Calderon et al. (2024), Table G-3, printed p. 119, lists
+SMR hydrogen at $0.791/lb. Use the Methods' rounded $0.80/lb as the
+fixed scenario input on the study's 2025-dollar basis.
+Figures G-2 and G-3 (printed pp. 122–123, PDF pp. 139–140) provide
+new-build RD and SAF capital cost bases at 100 million US gallons of
+feedstock per year. Use the Methods' rounded USD 20 million incremental
+capex as the 2025-dollar reference scenario input.
+The 100 million US gallons/year benchmark identifies which capital-cost
+estimates to compare in the source figures. Operating margins and
+operating parity are already expressed per 100 kg feed. Soybean oil
+cost uses a direct kg-to-lb conversion. For the investment experiment,
+specify annual mass throughput directly in kg/year to scale operating
+margins to plant-level cash flow, or supply a documented volume-to-mass
+conversion if matching the exact volumetric capacity is required.
+
+8. Experiment settings from the Methods
+data/model_parameters.csv records the fixed settings. The R seed and
+illustrative path ID carry over from the previous project implementation.
+Fixed RD rates, naphtha support rates, and the capital sensitivity grid
+are experiment design choices that the draft does not quantify. The
+Methods specify 4- and 8-year timing schedules. The simulation generates
+its own price paths using the model parameters and the input data above.

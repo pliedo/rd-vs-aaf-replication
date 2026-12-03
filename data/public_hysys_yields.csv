@@ -1,0 +1,9 @@
+figure,mode,setting,feed_conversion_wt_pct,feed_kg,jet_kg,rd_kg,naphtha_kg,hydrogen_kg,hydrogen_estimate
+D-2,diesel_fractionation,rd_max,60.9,100,0,86.8,1.0,3.895,extrapolated
+D-2,diesel_fractionation,marker_2,69.4,100,0,79.8,5.2,4.320,interpolated
+D-2,diesel_fractionation,marker_3,77.7,100,0,69.7,13.1,4.735,extrapolated
+D-2,diesel_fractionation,naphtha_max,86.1,100,0,46.7,32.2,5.155,extrapolated
+D-3,jet_fractionation,rd_max,59.6,100,45.0,41.6,0.2,3.830,extrapolated
+D-3,jet_fractionation,jet_max,68.4,100,47.7,33.0,5.0,4.270,interpolated
+D-3,jet_fractionation,marker_3,77.3,100,46.4,23.9,13.3,4.715,extrapolated
+D-3,jet_fractionation,naphtha_max,86.1,100,32.1,14.5,30.9,5.155,extrapolated
