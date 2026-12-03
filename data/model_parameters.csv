@@ -17,3 +17,6 @@ independent_paths,500,paths
 total_paths,1000,paths
 r_seed,20261029,integer
 illustrative_path_id,700,one-based index
+cpi_u_2025,321.943,index 1982-84=100
+soybean_oil_lb_per_us_gal,7.66,lb/US gal for capital scaling
+rd_support,0,2025 USD per RD gal

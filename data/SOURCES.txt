@@ -1,4 +1,4 @@
-RD vs AAF | Inputs for the revised Methods
+RD vs AAF replication inputs
 Access date for all source material listed below: 2026-12-03 (Mexico City).
 
 1. EIA AEO 2026 projected fuel prices
@@ -48,12 +48,10 @@ https://www.bls.gov/cpi/factsheets/cpi-series-ids.htm
 Series CUUR0000SA0, all items, U.S. city average, not seasonally adjusted,
 1982–84=100. Monthly periods M01–M12 matched to the same 232 months as spot
 prices in historical_fuel_and_cpi.csv. Annual period M13 is outside the
-fit. Divide the nominal fuel price by the monthly CPI before taking logs.
-Multiplying by any fixed base index leaves the calendar-month-adjusted
-ranks invariant. A cross-check with these snapshots gives innovation
-correlations of 0.729 (gasoline/diesel), 0.731 (gasoline/jet), and 0.934
-(diesel/jet). The corresponding Methods values are 0.733, 0.731, and
-0.940. Re-estimate from the bundled inputs in R before finalizing Methods.
+fit. The historical figure uses the published 2025 annual CPI-U of
+321.943 (period M13). For each month, multiply the nominal spot price
+by 321.943 / monthly CPI. The constant base index drops out when
+calendar-month effects are removed from log prices.
 
 6. Public and private refinery engineering inputs
 Public: data/public_hysys_yields.csv
@@ -106,18 +104,25 @@ Figures G-2 and G-3 (printed pp. 122–123, PDF pp. 139–140) provide
 new-build RD and SAF capital cost bases at 100 million US gallons of
 feedstock per year. Use the Methods' rounded USD 20 million incremental
 capex as the 2025-dollar reference scenario input.
-The 100 million US gallons/year benchmark identifies which capital-cost
-estimates to compare in the source figures. Operating margins and
-operating parity are already expressed per 100 kg feed. Soybean oil
-cost uses a direct kg-to-lb conversion. For the investment experiment,
-specify annual mass throughput directly in kg/year to scale operating
-margins to plant-level cash flow, or supply a documented volume-to-mass
-conversion if matching the exact volumetric capacity is required.
+At the reference throughput, the capital experiment uses the soybean
+oil conversion of 7.66 lb per US gallon in the Sinclair Wyoming Refining
+Company LCFS pathway report, section 2, "Feedstock" (PDF p. 8). Multiply
+100 million gal/year by 7.66 lb/gal and 0.45359237 kg/lb, then divide by
+12 and by 100 kg/batch. This conversion applies only to the plant-scale
+investment comparison. An annual feed mass in kg may be supplied directly
+in model_parameters.csv. The operating experiments use the 100 kg basis.
+https://ww2.arb.ca.gov/sites/default/files/classic/fuels/lcfs/fuelpathways/comments/tier2/b0047_report.pdf#page=8
 
-8. Experiment settings from the Methods
-data/model_parameters.csv records the fixed settings. The R seed and
-illustrative path ID carry over from the previous project implementation.
-Fixed RD rates, naphtha support rates, and the capital sensitivity grid
-are experiment design choices that the draft does not quantify. The
-Methods specify 4- and 8-year timing schedules. The simulation generates
-its own price paths using the model parameters and the input data above.
+Product densities are study assumptions of 760 kg/m3 for AAF, 780 for RD
+and 740 for naphtha. A US gallon is 3.785411784 litres. The study uses
+transportation prices as fuel value proxies, including the retail/tax
+components in the gasoline and on-road diesel projections.
+
+8. Experiment design
+The base R RNG seed is 20261029 and the illustrative joint path is 700.
+The reference RD support is zero. Experiment 2 varies support for naphtha
+over $0, $1 and $2 per gallon. In experiment 3, incremental capital cost
+ranges from $0 to $40 million in $10 million steps. Experiment 4 varies
+the availability of AAF support with RD and naphtha support set to zero
+in the reference run. All paths start in January 2029. The first month's
+discount factor is one and the annual effective discount rate is 12%.
