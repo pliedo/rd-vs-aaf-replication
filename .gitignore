@@ -1,0 +1,5 @@
+*.rds
+*.RData
+.Rhistory
+output/table/*_by_path.csv
+private_hysys_for_analysis.csv
