@@ -1,6 +1,25 @@
-# Refinery sensitivity to a coarser operating grid
+# Refinery sensitivity to the operating grid
 
-The four published settings give a mean AAF parity rate of **$1.189/gal**, compared with **$1.132/gal** using all 17 private settings, an increase of **$0.058/gal (5.1%)**. The RD-specialized refinery has the higher unsubsidized discounted operating margin on all 1,000 paths under both input sets. The public inputs change how often the joint refinery covers its own operating costs without support, from **45.1% to 61.5%** of paths.
+## Published refinery inputs
+
+Rosales Calderon et al. (2024, Appendix D.3) show the fuel mix at different levels of feed conversion for two refinery configurations. [Figure D-2, diesel recovery (printed p. 104)](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121) shows the RD-specialized configuration. [Figure D-3, jet recovery (printed p. 105)](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=122) shows the joint configuration. We digitized the four marked settings in each figure by calibrating their positions against the axes. The model uses the RD maximum from D-2 as the specialized benchmark and all four settings from D-3 as the joint refinery’s operating choices.
+
+The table reproduces the values in the [public input CSV](../data/public_hysys_yields.csv). Fuel yields and hydrogen use are in kg per 100 kg of feed. Fuel yields are approximate readings from the figures. Diesel recovery has no separately recovered jet product. We estimate hydrogen use from the two operating points in [Figure 9](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=43) using a linear relationship with feed conversion, extrapolated outside the observed range.
+
+| Figure | Setting | Feed conversion (wt. %) | AAF | RD | Naphtha | Estimated hydrogen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| D-2 | RD maximum | 60.9 | 0 | 86.8 | 1.0 | 3.895 |
+| D-2 | Second marker | 69.4 | 0 | 79.8 | 5.2 | 4.320 |
+| D-2 | Third marker | 77.7 | 0 | 69.7 | 13.1 | 4.735 |
+| D-2 | Naphtha maximum | 86.1 | 0 | 46.7 | 32.2 | 5.155 |
+| D-3 | RD maximum | 59.6 | 45.0 | 41.6 | 0.2 | 3.830 |
+| D-3 | AAF maximum | 68.4 | 47.7 | 33.0 | 5.0 | 4.270 |
+| D-3 | Third marker | 77.3 | 46.4 | 23.9 | 13.3 | 4.715 |
+| D-3 | Naphtha maximum | 86.1 | 32.1 | 14.5 | 30.9 | 5.155 |
+
+The authors provided the underlying process simulations with 17 operating settings. We use the four digitized joint settings so readers can reproduce the main analysis with public data. Using the 17 settings preserves the refinery ranking without support on all 1,000 price paths. The mean AAF parity rate is $1.189/gal with the public inputs and $1.132/gal with the author-provided inputs, a difference of about 6¢/gal. The comparison below shows where the choice of inputs matters.
+
+settings, an increase of **$0.058/gal (5.1%)**. The RD-specialized refinery has the higher unsubsidized discounted operating margin on all 1,000 paths under both input sets. The public inputs change how often the joint refinery covers its own operating costs without support, from **45.1% to 61.5%** of paths.
 
 ## Comparison
 
