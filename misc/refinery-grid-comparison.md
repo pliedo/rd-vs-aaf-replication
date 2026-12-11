@@ -2,9 +2,9 @@
 
 ## Published refinery inputs
 
-Rosales Calderon et al. (2024, Appendix D.3) show the fuel mix at different levels of feed conversion for two refinery configurations. [Figure D-2, diesel recovery (printed p. 104)](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121) shows the RD-specialized configuration. [Figure D-3, jet recovery (printed p. 105)](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=122) shows the joint configuration. We digitized the four marked settings in each figure by calibrating their positions against the axes. The model uses the RD maximum from D-2 as the specialized benchmark and all four settings from D-3 as the joint refinery’s operating choices.
+Rosales Calderon et al. (2024, Appendix D.3) plot fuel yields against feed conversion for two refinery configurations. We digitized the four marked settings in each figure by calibrating their positions against the axes. The public model uses the highest marked RD yield in Figure D-2 as the RD-specialized benchmark and all four settings in Figure D-3 as the joint refinery’s operating choices. [Figure D-2: diesel recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121) · [Figure D-3: jet recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=122)
 
-The table reproduces the values in the [public input CSV](../data/public_hysys_yields.csv). Fuel yields and hydrogen use are in kg per 100 kg of feed. Fuel yields are approximate readings from the figures. Diesel recovery has no separately recovered jet product. We estimate hydrogen use from the two operating points in [Figure 9](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=43) using a linear relationship with feed conversion, extrapolated outside the observed range.
+The table reports fuel yields and hydrogen use in kilograms per 100 kg of feed. Fuel yields are approximate readings from the figures. The diesel-recovery configuration has no separately recovered jet product. We estimate hydrogen use from two reported operating points using a linear relationship with feed conversion and extrapolate beyond those points. [Public input CSV](../data/public_hysys_yields.csv) · [Figure 9: hydrogen use](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=43)
 
 | Figure | Setting | Feed conversion (wt. %) | AAF | RD | Naphtha | Estimated hydrogen |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -17,17 +17,17 @@ The table reproduces the values in the [public input CSV](../data/public_hysys_y
 | D-3 | Third marker | 77.3 | 46.4 | 23.9 | 13.3 | 4.715 |
 | D-3 | Naphtha maximum | 86.1 | 32.1 | 14.5 | 30.9 | 5.155 |
 
-The authors provided the underlying process simulations with 17 operating settings. We use the four digitized joint settings so readers can reproduce the main analysis with public data. Using the 17 settings preserves the refinery ranking without support on all 1,000 price paths. The mean AAF parity rate is $1.189/gal with the public inputs and $1.132/gal with the author-provided inputs, a difference of about 6¢/gal. The comparison below shows where the choice of inputs matters.
+The authors also shared the underlying process simulations, which give the joint refinery 17 operating settings. We use the four digitized settings in the main analysis so readers can reproduce it with public data.
 
-settings, an increase of **$0.058/gal (5.1%)**. The RD-specialized refinery has the higher unsubsidized discounted operating margin on all 1,000 paths under both input sets. The public inputs change how often the joint refinery covers its own operating costs without support, from **45.1% to 61.5%** of paths.
+## How we compared the inputs
 
-## Comparison
-
-We generated the 1,000 monthly price paths once and used the same draws for January 2029 through December 2048 in every run. We held feedstock prices, discounting, capital assumptions, and policy schedules fixed. The joint refinery chose its best setting each month given realized prices and the support available in that month. The public run used the four digitized joint settings, estimated hydrogen use, and the published RD-specialized benchmark. The private run used all 17 joint settings, the private hydrogen data, and the private RD-specialized benchmark. The public run reproduced all 24 published summary rows to within 10⁻⁹.
+We ran the model with each input set on the same 1,000 monthly price paths from January 2029 through December 2048. We held feedstock prices, discounting, capital assumptions, and policy schedules fixed. In each run, the joint refinery chose its most profitable setting each month given realized prices and available support. The public run used the digitized yields, estimated hydrogen use, and published RD-specialized benchmark. The 17-setting run used the author-provided yields, hydrogen requirements, and RD-specialized benchmark. The public run reproduced all 24 published summary rows to within 10⁻⁹.
 
 ## Results
 
-Rates are means across paths, in 2025 USD per gallon. The final column gives the 5th and 95th percentiles of the **paired** public-minus-private differences.
+The RD-specialized refinery earns the higher discounted operating margin without support on all 1,000 paths under both input sets. With the public inputs, mean AAF support for parity rises from $1.132 to $1.189 per gallon, an increase of $0.058/gal (5.1%) based on the unrounded estimates. The share of paths on which the joint refinery covers its own operating costs without support rises from 45.1% to 61.5%.
+
+Rates in the table are means across paths, in 2025 USD per gallon. The final column gives the 5th and 95th percentiles of the paired public-minus-private differences.
 
 | Outcome | Private 17 | Public 4 | Mean change | Paired p05 to p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -40,12 +40,12 @@ Rates are means across paths, in 2025 USD per gallon. The final column gives the
 | AAF parity, four-year delay | 1.907 | 2.004 | +0.097 | +0.094 to +0.100 |
 | AAF parity, eight-year delay | 3.379 | 3.551 | +0.172 | +0.167 to +0.178 |
 
-At zero support, the public inputs raise the joint refinery’s mean discounted operating margin by $0.47 per 100 kg of soybean oil and raise the specialized refinery’s margin by $0.93. The larger gain for the specialized refinery widens its lead by $0.46 per batch. The specialized refinery breaks even without support on every path in both runs. On illustrative path 700, continuous AAF parity is $1.119/gal with the private inputs and $1.176/gal with the public inputs.
+Without support, the public inputs raise the mean discounted operating margins of the joint and specialized refineries by $0.47 and $0.93 per 100 kg of soybean oil, respectively. The larger gain for the specialist widens its lead by $0.46 per batch. The specialist covers its operating costs on every path in both runs. On illustrative path 700, continuous AAF parity is $1.119/gal with the private inputs and $1.176/gal with the public inputs.
 
-The naphtha response is more sensitive than the baseline parity rate. A $1/gal naphtha payment leaves private parity unchanged to numerical precision and raises public parity by 1.8¢/gal. At $2/gal, the payment lowers the required AAF rate in both runs, by 16.9¢/gal with the private inputs and 7.0¢/gal with the public inputs. The naphtha payment applies to both refinery configurations.
+Naphtha payments apply to both refineries. At $1/gal, the payment leaves private AAF parity unchanged to numerical precision and raises public parity by 1.8¢/gal. At $2/gal, it lowers the required AAF rate by 16.9¢/gal with the private inputs and 7.0¢/gal with the public inputs.
 
 ## Effect of using fewer settings
 
-We also restricted the private grid to four settings while keeping the private yields, hydrogen inputs, and RD-specialized benchmark. We retained the fixed joint benchmark, the settings with the highest private AAF and naphtha yields, and the remaining setting closest to the intermediate public marker by Euclidean distance in the three product yields. For this subset, the unsubsidized margins, operating break-even rates, capital scenarios, timing schedules, and parity at $0 or $1/gal of naphtha support matched the 17-setting run to numerical precision. At $2/gal of naphtha support, the restriction increased AAF parity by **0.31¢/gal on average**, with a **1.00¢/gal maximum** across paths.
+To isolate the effect of the number of settings, we restricted the private grid to four settings and held the private yields, hydrogen inputs, and RD-specialized benchmark fixed. We retained the fixed joint benchmark, the settings with the highest private AAF and naphtha yields, and the remaining setting nearest to the intermediate public marker by Euclidean distance across the three product yields.
 
-For the four-setting subset tested, the reduction in grid size explains little of the public–private difference. Replacing the private engineering inputs with the published inputs also changes yields, hydrogen requirements, and the specialized benchmark. The published inputs preserve the baseline ranking and the qualitative timing results, while the magnitude of the naphtha response and the share of paths with unsubsidized joint break-even are sensitive to the input choice.
+With this subset, the unsubsidized margins, break-even rates, capital and timing results, and parity rates at $0 or $1/gal of naphtha support match the 17-setting run to numerical precision. At $2/gal of naphtha support, the restriction raises AAF parity by 0.31¢/gal on average and by at most 1.00¢/gal. For the subset tested, most of the public–private difference therefore comes from switching engineering inputs, which also changes yields, hydrogen requirements, and the specialized benchmark.
