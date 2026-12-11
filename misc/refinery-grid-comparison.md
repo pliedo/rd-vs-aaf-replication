@@ -1,5 +1,7 @@
 # Refinery sensitivity to the operating grid
 
+We use four published operating settings in the main analysis so readers can reproduce the results with public data. The 17-setting analysis gives the same refinery ranking without support on all 1,000 price paths, and mean AAF support for parity differs by about 6¢ per gallon. Holding the other engineering inputs fixed, reducing the authors’ grid from 17 to four settings leaves baseline parity unchanged at the reported precision.
+
 ## Published refinery inputs
 
 Rosales Calderon et al. (2024, Appendix D.3) plot fuel yields against feed conversion for two refinery configurations. We digitized the four marked settings in each figure by calibrating their positions against the axes. The public model uses the highest marked RD yield in Figure D-2 as the RD-specialized benchmark and all four settings in Figure D-3 as the joint refinery’s operating choices. [Figure D-2: diesel recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121) · [Figure D-3: jet recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=122)
