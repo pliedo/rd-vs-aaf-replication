@@ -57,30 +57,28 @@ calendar-month effects are removed from log prices.
 data/public_hysys_yields.csv
 https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121
 Rosales Calderon et al. (2024), section D.3, Figures D-2 and D-3
-(printed pp. 104–105; PDF pp. 121–122). Four paired operating settings
-(400, 660, 720 and 800 F) were selected to correspond approximately to
-the four plotted settings in each figure. We compared the digitized
-yields with the original Aspen HYSYS mass-balance data provided by the
-authors and use the corresponding original numerical yields and hydrogen
-consumption. The temperatures and full numerical precision are from
-the author-provided data, not independently recoverable from the plots.
-Only these eight rows are included in the replication package.
-This replaces the earlier independent digitization and hydrogen
-interpolation/extrapolation (retained in Git history). The conversion
-column uses the joint fractionation conversion for both paired rows.
-Product and hydrogen masses are kg per 100 kg soybean oil. The specialized
-RD mass equals joint RD plus AAF mass; hydrogen and naphtha masses match
-within each temperature pair. No second conversion multiplier is applied.
-LPG and fuel gas have no separate revenue term in the Methods.
+(printed pp. 104–105; PDF pp. 121–122). The replication uses four
+operating settings per configuration (400, 660, 720 and 800 F),
+corresponding approximately to the settings plotted in these figures.
+Fuel yields, temperatures and hydrogen requirements are taken from
+the original Aspen HYSYS mass-balance data provided by the authors
+and cross-checked against the published figures.
 
-The specialized and fixed joint benchmarks use the 400 F setting (RD
-maximum within each configuration); the flexible joint plant chooses
-among all four joint settings. The maximum AAF and naphtha yields within
-this four-point grid occur at 660 F and 800 F, respectively. Hydrogen is
-valued at hydrogen_kg × 2.20462262185 × 0.80 per 100 kg soybean oil.
-The restricted 17-point sensitivity mode remains available via
-code/load_hysys.R; it uses the two 400 F benchmarks and all 17 joint
-settings. Compare on identical seeded price draws and policy schedules.
+Product and hydrogen masses are expressed in kg per 100 kg soybean
+oil. The conversion column reports joint fractionation conversion.
+At each paired setting, specialized RD mass equals joint RD plus AAF
+mass, while naphtha yields and hydrogen requirements are identical.
+Conversion is already reflected in the yields. LPG and fuel gas have
+no separate revenue term in the model.
+
+The specialized and fixed joint benchmarks use the 400 F setting
+(maximum RD yield within each configuration). The flexible joint
+refinery chooses among all four joint settings. Hydrogen cost per
+100 kg of soybean oil is hydrogen_kg × 2.20462262185 × 0.80.
+
+The 17-setting sensitivity analysis requires the full author-provided
+engineering dataset. It uses the same 400 F benchmarks, price paths
+and policy schedules; see code/load_hysys.R.
 
 7. Hydrogen, incremental capital, and common throughput
 https://docs.nlr.gov/docs/fy24osti/87803.pdf
