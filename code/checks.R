@@ -22,7 +22,7 @@ check_price_generator <- function() {
   }
 }
 
-check_refinery_math <- function() {
+check_refinery_math <- function(masks) {
   # Two months and two settings. The month-one winner changes before the parity rate.
   m <- list(joint = list(matrix(c(-4, -1)), matrix(c(-5, -9))), specialized = matrix(0, 2, 1),
             q = data.frame(aaf = c(1, 3), rd = c(2, 1), naphtha = c(1, 1)),
@@ -45,10 +45,13 @@ check_refinery_math <- function() {
   m$joint[[1]][, 1] <- 5
   assert_close(solve_support(m, objective = "break_even")$rate, 0)
   assert_close(solve_support(m)$rate, -5)
-  masks <- payment_schedules(240)
-  stopifnot(identical(unname(vapply(masks, sum, integer(1))), c(240L, 144L, 144L, 48L, 96L, 192L, 144L)),
-            all(masks$intermittent_4[1:48]), !any(masks$intermittent_4[49:96]),
-            all(masks$intermittent_4[97:144]), !any(masks$delay_8[1:96]))
+  # Check the schedules actually used, including any partial final year.
+  months <- seq_along(masks$continuous)
+  stopifnot(all(masks$continuous),
+            identical(masks$intermittent_4, rep(c(rep(TRUE, 48), rep(FALSE, 48)), length.out = length(months))),
+            identical(masks$intermittent_8, rep(c(rep(TRUE, 96), rep(FALSE, 96)), length.out = length(months))),
+            identical(masks$first_4, months <= 48), identical(masks$first_8, months <= 96),
+            identical(masks$delay_4, months > 48), identical(masks$delay_8, months > 96))
   dates <- as.Date(c("2029-09-01", "2029-10-01", "2030-01-01", "2036-09-01", "2036-10-01", "2048-12-01"))
   soy <- soybean_oil_price(dates)
   assert_close(soy[2] / soy[1], .450 / .465)
