@@ -31,19 +31,21 @@ The treatment levels appear in the experiment that varies them. For example, cha
 Rscript --vanilla code/run_all.R
 ```
 
-[run_all.R](code/run_all.R) runs the same four scripts, verifies that their price matrices are identical, checks the results and generates the combined summary, volatility tables and price figures. Run it after changing shared inputs to refresh all outputs. The default destinations are `output/table` and `output/figure`.
+[run_all.R](code/run_all.R) runs the same four scripts, verifies that their price matrices are identical, checks the results and generates the combined summary, volatility tables, price figures and naphtha comparison. Run it after changing shared inputs to refresh all outputs. The default destinations are `output/table` and `output/figure`.
 
 [GitHub Actions](https://github.com/pliedo/rd-vs-aaf-replication/actions/workflows/replicate.yml) runs the same command. Each successful run provides a 30-day download of the figures and tables, including path-specific outcomes.
 
 ## Prices
 
+We use Gulf Coast diesel, jet fuel and heavy naphtha to estimate monthly price movements. We value the HEFA naphtha coproduct at its conventional market benchmark, with support added separately. The [naphtha pricing note](misc/naphtha-pricing.md) compares naphtha with gasoline and explains how the price assumption affects experiment 2. Run `Rscript --vanilla code/naphtha_pricing.R` to reproduce the comparison.
+
 [The estimation and simulation script](code/estimate_and_simulate_prices.R) deflates 232 monthly Gulf Coast spot observations (June 2006–September 2025), removes calendar-month effects from log prices, and maps within-fuel ranks to normal scores. AR(1) and AR(2) use the same 230 response months. The diagnostic table reports AIC, BIC, the nested test of the second lag, AR root moduli and Ljung–Box tests at lags 6 and 12. The copula is the correlation of the rank-normalized, month-aligned AR(2) residuals.
 
-The simulation uses centered AR(2) scores with unit stationary variance. Starting with two zero lags, it discards 400 months and retains January 2029–December 2048. The 500 joint shock histories and their sign reversals give 1,000 paths. Interpolation in log prices maps the 5th, 50th and 95th percentiles to the three annual EIA supply-case/baseline prices. The adjacent slopes extend to probabilities zero and one.
+The simulation uses centered AR(2) scores with unit stationary variance. The Cholesky ordering puts diesel and jet fuel first so that both price matrices stay identical when the coproduct benchmark changes. Starting with two zero lags, it discards 400 months and retains January 2029–December 2048. The 500 joint shock histories and their sign reversals give 1,000 paths. Interpolation in log prices maps the 5th, 50th and 95th percentiles to three annual price anchors. For diesel and jet fuel these come directly from EIA's two oil and gas supply cases and the baseline. For naphtha we assume parity with Brent per gallon in each case because Table 12 has no naphtha projection. The adjacent slopes extend to probabilities zero and one.
 
 To export the simulated prices separately, run `Rscript --vanilla code/estimate_and_simulate_prices.R prices.rds`. The RDS contains three month-by-path price matrices, dates, monthly anchors, path IDs, historical prices and the seed.
 
-[Historical prices](output/figure/historical_prices.png) · [Path 700 and its EIA anchors](output/figure/illustrative_price_path.png) · [All price paths](output/figure/all_price_paths.png)
+[Historical prices](output/figure/historical_prices.png) · [Path 700 and its price anchors](output/figure/illustrative_price_path.png) · [All price paths](output/figure/all_price_paths.png)
 
 [AR coefficients](output/table/ar_coefficients.csv) · [Copula correlations](output/table/innovation_correlation.csv) · [Diagnostics](output/table/ar_diagnostics.csv)
 
@@ -60,7 +62,7 @@ The reference RD rate is $0 per gallon. Operating margins deduct the calendar-ye
 
 [Support distributions](output/table/support_summary.csv) · [Histograms](output/figure) · [Fuel mix at parity](output/table/relative_support_fuel_mix.csv) · [Payment schedules](output/table/timing_payments.csv) · [Volatility deciles](output/table/volatility_deciles.csv)
 
-Each path's volatility score averages three sample standard deviations in USD/gal. The level measure uses each fuel's monthly prices. The baseline-adjusted measure uses monthly price deviations from the corresponding annual EIA baseline. Each measure ranks the joint paths independently, with 100 paths per extreme decile and path ID breaking ties. The tables compare the two groups descriptively.
+Each path's volatility score averages three sample standard deviations in USD/gal. The level measure uses each fuel's monthly prices. The baseline-adjusted measure uses monthly price deviations from the corresponding annual baseline. Each measure ranks the joint paths independently, with 100 paths per extreme decile and path ID breaking ties. The tables compare the two groups descriptively.
 
 ## Inputs and units
 

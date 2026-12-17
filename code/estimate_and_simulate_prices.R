@@ -6,7 +6,9 @@
 parameters <- read.csv("data/model_parameters.csv")
 stopifnot(!anyDuplicated(parameters$parameter), is.numeric(parameters$value))
 p <- as.list(setNames(parameters$value, parameters$parameter))
-fuels <- c("gasoline", "diesel", "jet")
+# Put the coproduct last in the Cholesky factorization. Comparisons of
+# coproduct prices then preserve every simulated diesel and jet price.
+fuels <- c("diesel", "jet", "naphtha")
 history <- read.csv("data/historical_fuel_and_cpi.csv")
 history$month <- as.Date(history$month)
 history <- history[order(history$month), ]
@@ -23,15 +25,9 @@ history <- history[c("month", fuels)]
 # compares a January observation with other Januaries, and so on.
 # The rank adjustment keeps the smallest and largest scores finite.
 normal_scores <- function(x) qnorm((rank(x, ties.method = "average") - 0.5) / length(x))
-fits <- list()
-coefficients_by_fuel <- list()
-diagnostics_by_fuel <- list()
-innovation_scores <- matrix(NA_real_, nrow(history) - 2L, length(fuels),
-                            dimnames = list(NULL, fuels))
-
-for (fuel in fuels) {
-  log_price <- log(history[[fuel]])
-  seasonal_mean <- ave(log_price, format(history$month, "%m"), FUN = mean)
+fit_price <- function(price, month, fuel) {
+  log_price <- log(price)
+  seasonal_mean <- ave(log_price, format(month, "%m"), FUN = mean)
   score <- normal_scores(log_price - seasonal_mean)
 
   # Both regressions use the same 230 response months, including for the F test.
@@ -39,7 +35,6 @@ for (fuel in fuels) {
   names(lags) <- c("score", "lag1", "lag2")
   ar1 <- lm(score ~ lag1, lags)
   ar2 <- lm(score ~ lag1 + lag2, lags)
-  nested <- anova(ar1, ar2)
 
   # Simulate the centered AR(2). The first two autocorrelations determine
   # the innovation scale that gives the simulated score unit variance.
@@ -49,8 +44,21 @@ for (fuel in fuels) {
   rho2 <- phi[1] * rho1 + phi[2]
   shock_sd <- sqrt(1 - sum(phi * c(rho1, rho2)))
   stopifnot(is.finite(shock_sd), shock_sd > 0)
-  fits[[fuel]] <- list(phi = phi, shock_sd = shock_sd, residual = resid(ar2))
-  innovation_scores[, fuel] <- normal_scores(resid(ar2))
+  list(phi = phi, shock_sd = shock_sd, residual = resid(ar2), ar1 = ar1, ar2 = ar2)
+}
+
+fits <- list()
+coefficients_by_fuel <- list()
+diagnostics_by_fuel <- list()
+innovation_scores <- matrix(NA_real_, nrow(history) - 2L, length(fuels),
+                            dimnames = list(NULL, fuels))
+for (fuel in fuels) {
+  fit <- fit_price(history[[fuel]], history$month, fuel)
+  fits[[fuel]] <- fit
+  innovation_scores[, fuel] <- normal_scores(fit$residual)
+  ar1 <- fit$ar1
+  ar2 <- fit$ar2
+  nested <- anova(ar1, ar2)
 
   # Store both specifications so the reader can compare fit and residual
   # autocorrelation. Only AR(2) supplies the dynamics used below.
@@ -64,7 +72,7 @@ for (fuel in fuels) {
       term = rownames(estimates), estimate = unname(estimates[, 1]),
       std_error = unname(estimates[, 2]), t = unname(estimates[, 3]),
       p_value = unname(estimates[, 4]), residual_sd = sigma(model_fit),
-      simulation_shock_sd = if (k == 2L) shock_sd else NA_real_, row.names = NULL
+      simulation_shock_sd = if (k == 2L) fit$shock_sd else NA_real_, row.names = NULL
     )
     lb6 <- Box.test(resid(model_fit), lag = 6, type = "Ljung-Box", fitdf = k)
     lb12 <- Box.test(resid(model_fit), lag = 12, type = "Ljung-Box", fitdf = k)
@@ -88,22 +96,25 @@ ar_diagnostics <- do.call(rbind, diagnostics_by_fuel)
 # for the same historical month, so the correlation is contemporaneous.
 copula <- cor(innovation_scores)
 
-# 4. Match each operating month to the three EIA prices for that year.
+# 4. Use AEO jet and diesel prices directly. Table 12 has no naphtha
+# projection. For its three annual anchors assume zero spread to Brent
+# in USD/gal. The monthly dynamics above come from Gulf Coast naphtha.
 dates <- seq(as.Date(sprintf("%04d-01-01", as.integer(p$start_year))),
              by = "month", length.out = p$months)
 years <- as.integer(format(dates, "%Y"))
 annual <- read.csv("data/aeo2026_fuel_anchors.csv")
 stopifnot(!anyDuplicated(annual[c("year", "fuel")]))
-anchors <- list()
-for (fuel in fuels) {
-  rows <- annual[annual$fuel == fuel, ]
+annual_anchors <- function(fuel, annual, years) {
+  benchmark <- if (fuel == "naphtha") "brent" else fuel
+  rows <- annual[annual$fuel == benchmark, ]
   a <- rows[match(years, rows$year),
             c("p05_2025_usd_per_gal", "p50_2025_usd_per_gal", "p95_2025_usd_per_gal")]
   names(a) <- c("low", "median", "high")
   stopifnot(all(is.finite(as.matrix(a))), all(a$low > 0),
             all(a$low < a$median), all(a$median < a$high))
-  anchors[[fuel]] <- a
+  a
 }
+anchors <- setNames(lapply(fuels, annual_anchors, annual = annual, years = years), fuels)
 
 # 5. Convert a percentile into a price. Interpolate in logs on either side
 # of the median and extend those slopes beyond the 5th and 95th percentiles.
@@ -116,6 +127,7 @@ price_quantile <- function(u, low, median, high) {
 # exercises this same recursion with known coefficients and only two paths.
 simulate_prices <- function(fits, copula, anchors, p) {
   fuels <- names(fits)
+  stopifnot(identical(names(anchors), fuels))
   nf <- length(fuels)
   months <- p$months
   burn <- p$burn_in

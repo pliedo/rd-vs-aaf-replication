@@ -1,19 +1,29 @@
 RD vs AAF replication inputs
-Access date for all source material listed below: 2026-12-03 (Mexico City).
+Access date: 2026-12-03 unless indicated below (Mexico City).
 
 1. EIA AEO 2026 projected fuel prices
 https://www.eia.gov/outlooks/aeo/excel/aeotab12.xlsx
 https://www.eia.gov/outlooks/aeo/excel/sidecases/highogs/aeotab12.xlsx
 https://www.eia.gov/outlooks/aeo/excel/sidecases/lowogs/aeotab12.xlsx
 Inputs: data/aeo2026_fuel_anchors.csv
-Table 12, Petroleum and Other Liquids Prices, Transportation rows 39–41:
-motor gasoline, kerosene-type jet fuel, on-road distillate diesel. Year
-headings in row 10. Prices are already in 2025 USD per US gallon.
-For every 2029–2048 fuel-year, assign High Oil and Gas Supply to p05,
-Counterfactual Baseline to p50, Low Oil and Gas Supply to p95. All 60
-fuel-year triples have strictly ordered positive prices. These are the
-study's percentile assignments. Hold each annual anchor constant within
-the calendar year. Earlier Table 3 inputs are superseded by Table 12.
+Table 12, Petroleum and Other Liquids Prices. Year headings in row 10.
+Rows 40 and 41 give kerosene-type jet fuel and on-road distillate diesel
+in 2025 USD per US gallon. The on-road diesel series includes federal
+and state taxes. Only the sensitivity calculation uses row 39, the
+sales-weighted price of motor gasoline including federal, state and
+local taxes. Table 12 does not list a naphtha price.
+
+For the naphtha anchors, take the Brent spot price in row 13 (2025 USD
+per barrel) and divide by 42 US gallons per barrel. These observations
+are labelled brent in the CSV. The zero spread assumption applies to
+the three annual anchors only. The historical fit uses naphtha. The
+Brent inputs were checked against all three Table 12 workbooks on
+2026-12-17. See misc/naphtha-pricing.md for alternative spreads.
+
+For each year from 2029 through 2048, assign High Oil and Gas Supply
+to p05, Counterfactual Baseline to p50 and Low Oil and Gas Supply
+to p95. These are the study's percentile assignments. Hold the three
+annual anchors constant within each calendar year.
 
 2. USDA soybean oil price projection
 https://www.ers.usda.gov/media/20856/oce-2026-1.pdf#page=49
@@ -31,7 +41,7 @@ Table 20, Macroeconomic Indicators, Counterfactual Baseline, row 26,
 GDP Chain-type Price Index (2012=1.000). Convert a quoted nominal USD/lb
 price in calendar year y to 2025 USD/lb by multiplying by index(2025)/index(y).
 
-4. EIA historical monthly U.S. Gulf Coast spot fuel prices
+4a. EIA historical monthly U.S. Gulf Coast spot fuel prices
 https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=eer_epmru_pf4_rgc_dpg&f=M
 https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=eer_epd2dxl0_pf4_rgc_dpg&f=M
 https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=eer_epjk_pf4_rgc_dpg&f=M
@@ -41,6 +51,34 @@ regular gasoline, ultra-low-sulfur No. 2 diesel, and kerosene-type jet fuel.
 Use the complete 232-month common sample, June 2006–September 2025. The
 published HTML tables supply all six observations absent in the linked XLS
 downloads. No imputation was applied.
+The gasoline series is used only in the comparison in code/naphtha_pricing.R.
+
+4b. Gulf Coast naphtha, matched gasoline and Europe Brent (2026-12-17)
+https://static.conocophillips.com/files/resources/cptai-qb-21-11-0.pdf#page=4
+https://static.conocophillips.com/files/resources/cptai-ferc-qb-tar-21270.pdf#page=30
+https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=m&n=pet&s=rbrte
+Inputs: data/historical_fuel_and_cpi.csv
+ConocoPhillips Transportation Alaska, Inc., FERC Nos. 21.11.0 (2016)
+and 21.27.0 (2026), TAPS Quality Bank, Exhibit B, pages 1-4 of each.
+Use both Y (waterborne heavy naphtha) and X1 (unleaded 87 gasoline)
+from each Gulf Coast table. The 2016 filing covers June 2006 through
+December 2015 of the matched sample. Use the 2026 filing from January
+2016 through September 2025. Both columns are Platts price
+assessments, distinct from the estimated West Coast component value.
+Attachment 2 of the 2016 tariff documents a move to the barge quote
+in April 2015. The two filing windows are descriptive comparisons.
+The discount is the mean of 1 - Y/X1 across months. As a cross-check,
+substituting EIA Gulf Coast regular for X1 gives average discounts of
+3.1% and 15.3% over the same two intervals.
+
+Divide Y and X1 by 42 to obtain naphtha_nominal_usd_per_gal and
+qb_gasoline_nominal_usd_per_gal. Divide EIA's monthly Europe Brent
+Spot Price FOB (RBRTE) by 42 to obtain brent_nominal_usd_per_gal.
+Store all three conversions to ten decimals. Match by calendar month,
+without filling any values. Only naphtha enters the main historical
+fit from these three columns. The other two series are benchmarks for
+comparison. The heavy naphtha price represents the commodity
+value of the HEFA coproduct. No renewable premium is assumed.
 
 5. BLS historical CPI-U
 https://download.bls.gov/pub/time.series/cu/cu.data.1.AllItems
@@ -99,9 +137,9 @@ in model_parameters.csv. The operating experiments use the 100 kg basis.
 https://ww2.arb.ca.gov/sites/default/files/classic/fuels/lcfs/fuelpathways/comments/tier2/b0047_report.pdf#page=8
 
 Product densities are study assumptions of 760 kg/m3 for AAF, 780 for RD
-and 740 for naphtha. A US gallon is 3.785411784 litres. The study uses
-transportation prices as fuel value proxies, including the retail/tax
-components in the gasoline and on-road diesel projections.
+and 740 for naphtha. A US gallon is 3.785411784 litres. Product density
+converts yield mass into volume. Convert quoted USD per barrel to USD
+per US gallon by dividing by 42 regardless of product density.
 
 8. Experiment design
 The base R RNG seed is 20261029 and the illustrative joint path is 700.

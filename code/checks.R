@@ -3,10 +3,34 @@ assert_close <- function(actual, expected, tolerance = 1e-8) {
             all(abs(actual - expected) <= tolerance))
 }
 
+# Check the observed naphtha series, the Brent conversion and the revenue
+# term separately. Gasoline belongs only to the alternative valuation.
+check_naphtha <- function(sim, quantities, margins, feed_cost, p) {
+  stopifnot(identical(names(sim$prices), c("diesel", "jet", "naphtha")))
+  raw <- read.csv("data/historical_fuel_and_cpi.csv")
+  i <- match(sim$history$month, as.Date(raw$month))
+  assert_close(sim$history$naphtha,
+               raw$naphtha_nominal_usd_per_gal[i] * p$cpi_u_2025 / raw$cpi_u_nsa[i])
+  # First and last matched Y values in the two Quality Bank exhibits.
+  assert_close(42 * raw$naphtha_nominal_usd_per_gal[i[c(1, 115, 116, 232)]],
+               c(82.2231, 47.7475, 40.1250, 68.4212))
+  a <- subset(read.csv("data/aeo2026_fuel_anchors.csv"), fuel == "brent")
+  assert_close(42 * a$p50_2025_usd_per_gal[a$year == 2029], 65.62287139892578)
+  i <- match(as.integer(format(sim$dates, "%Y")), a$year)
+  ref <- a[i, c("p05_2025_usd_per_gal", "p50_2025_usd_per_gal", "p95_2025_usd_per_gal")]
+  assert_close(as.matrix(sim$anchors$naphtha), as.matrix(ref))
+  for (j in c(1L, which.max(quantities$naphtha))) {
+    q <- quantities[j, ]
+    implied <- margins[[j]] + feed_cost + q$hydrogen_cost -
+      q$rd * sim$prices$diesel - q$aaf * sim$prices$jet
+    assert_close(implied, q$naphtha * sim$prices$naphtha)
+  }
+}
+
 check_price_generator <- function() {
   assert_close(price_quantile(c(0, .05, .5, .95, 1), 2, 3, 6),
                c(2 * (2 / 3)^(1/9), 2, 3, 6, 6 * 2^(1/9)))
-  fuels <- c("gasoline", "diesel", "jet")
+  fuels <- c("diesel", "jet", "naphtha")
   p <- list(months = 3, burn_in = 4, independent_paths = 1, total_paths = 2, r_seed = 19)
   fits <- setNames(rep(list(list(phi = c(.6, -.2), shock_sd = .7)), 3), fuels)
   a <- setNames(rep(list(data.frame(low = rep(2, 3), median = 3, high = 6)), 3), fuels)
@@ -85,7 +109,7 @@ check_volatility <- function() {
   baseline <- 1:12
   # Every path tracks the same trend at a different level. Deviations have zero dispersion.
   price <- outer(baseline, 1:20, "+")
-  sim <- list(path_id = 1:20, prices = list(gasoline = price, diesel = price, jet = price),
+  sim <- list(path_id = 1:20, prices = list(diesel = price, jet = price, naphtha = price),
               anchors = rep(list(list(median = baseline)), 3))
   names(sim$anchors) <- names(sim$prices)
   vol <- volatility_scores(sim)

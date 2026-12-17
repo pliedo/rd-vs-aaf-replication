@@ -1,8 +1,8 @@
 # Descriptive and simulated prices, all in 2025 USD per US gallon.
 price_figures <- function(sim, illustrative_id, figure_dir) {
   fuels <- names(sim$prices)
-  labels <- c(gasoline = "Gasoline", diesel = "Diesel", jet = "Jet fuel")
-  colors <- c(gasoline = "#176693", diesel = "#B0531D", jet = "#247554")
+  labels <- c(naphtha = "Naphtha", diesel = "Diesel", jet = "Jet fuel")
+  colors <- c(naphtha = "#176693", diesel = "#B0531D", jet = "#247554")
   panel <- function(dates, values, title, ylab = "2025 USD/gal") {
     plot(dates, rep(NA_real_, length(dates)), type = "n", ylim = range(values),
          xlab = "", ylab = ylab, main = title, las = 1, bty = "l")
@@ -30,7 +30,8 @@ price_figures <- function(sim, illustrative_id, figure_dir) {
       a <- sim$anchors[[f]]
       price <- sim$prices[[f]]
       dates <- sim$dates
-      panel(dates, range(price, a$low, a$high), labels[[f]])
+      label <- if (f == "naphtha") "Naphtha (Brent anchors)" else labels[[f]]
+      panel(dates, range(price, a$low, a$high), label)
       if (all_paths) {
         matlines(as.numeric(dates), price, lty = 1, lwd = 0.5,
                  col = adjustcolor(colors[[f]], alpha.f = 0.035))
@@ -49,8 +50,8 @@ price_figures <- function(sim, illustrative_id, figure_dir) {
     }
     title <- if (all_paths) sprintf("All %s joint price paths", format(length(sim$path_id), big.mark = ",")) else
       paste("Monthly prices on joint path", illustrative_id)
-    key <- if (all_paths) "Dashed: EIA baseline     Dotted: high- and low-supply anchors" else
-      "Solid: simulated price     Dashed: EIA baseline     Shading: high- and low-supply anchors"
+    key <- if (all_paths) "Dashed: baseline     Dotted: high- and low-supply anchors" else
+      "Solid: simulated price     Dashed: baseline     Shading: high- and low-supply anchors"
     mtext(title, outer = TRUE, side = 3, line = 1.8, font = 2, cex = 1.2)
     mtext(key, outer = TRUE, side = 3, line = 0.3, cex = 0.82)
     mtext("Calendar year", outer = TRUE, side = 1, line = -0.3)

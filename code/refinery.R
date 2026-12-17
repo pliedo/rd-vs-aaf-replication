@@ -38,12 +38,12 @@ quantities <- data.frame(
 
 # 3. Each setting gives one matrix of 2025 USD per batch. Rows are months
 # and columns are paths. Both plants face the same price and feed cost
-# in any given cell. Gasoline is the price proxy for naphtha.
+# in any given cell. The naphtha price excludes any separate support.
 margins <- list()
 for (j in seq_len(nrow(quantities))) {
   revenue <- quantities$aaf[j] * sim$prices$jet +
              quantities$rd[j] * sim$prices$diesel +
-             quantities$naphtha[j] * sim$prices$gasoline
+             quantities$naphtha[j] * sim$prices$naphtha
   margins[[j]] <- revenue - feed_cost - quantities$hydrogen_cost[j]
 }
 

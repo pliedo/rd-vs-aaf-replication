@@ -1,12 +1,14 @@
 # Refinery sensitivity to the operating grid
 
-We use four published operating settings in the main analysis so readers can reproduce the results with public data. The 17-setting analysis gives the same refinery ranking without support on all 1,000 price paths, and mean AAF support for parity differs by about 6¢ per gallon. Holding the other engineering inputs fixed, reducing the authors’ grid from 17 to four settings leaves baseline parity unchanged at the reported precision.
+This sensitivity exercise values naphtha at the gasoline price and compares four digitized settings with the full engineering grid. The [main estimates](../output/table/support_summary.csv) use [four author-checked settings](../data/public_hysys_yields.csv) and [Gulf Coast naphtha prices](naphtha-pricing.md).
+
+The 17-setting analysis gives the same refinery ranking without support on all 1,000 price paths, and mean AAF support for parity differs by about 6¢ per gallon. Holding the other engineering inputs fixed, reducing the authors’ grid from 17 to four settings leaves baseline parity unchanged at the reported precision.
 
 ## Published refinery inputs
 
-Rosales Calderon et al. (2024, Appendix D.3) plot fuel yields against feed conversion for two refinery configurations. We digitized the four marked settings in each figure by calibrating their positions against the axes. The public model uses the highest marked RD yield in Figure D-2 as the RD-specialized benchmark and all four settings in Figure D-3 as the joint refinery’s operating choices. [Figure D-2: diesel recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121) · [Figure D-3: jet recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=122)
+Rosales Calderon et al. (2024, Appendix D.3) plot fuel yields against feed conversion for two refinery configurations. We digitized the four marked settings in each figure by calibrating their positions against the axes. The digitized case uses the highest marked RD yield in Figure D-2 as the RD-specialized benchmark and all four settings in Figure D-3 as the joint refinery’s operating choices. [Figure D-2: diesel recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=121) · [Figure D-3: jet recovery](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=122)
 
-The table reports fuel yields and hydrogen use in kilograms per 100 kg of feed. Fuel yields are approximate readings from the figures. The diesel-recovery configuration has no separately recovered jet product. We estimate hydrogen use from two reported operating points using a linear relationship with feed conversion and extrapolate beyond those points. [Public input CSV](../data/public_hysys_yields.csv) · [Figure 9: hydrogen use](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=43)
+The table reports fuel yields and hydrogen use in kilograms per 100 kg of feed. Fuel yields are approximate readings from the figures. The diesel-recovery configuration has no separately recovered jet product. We estimate hydrogen use from two reported operating points using a linear relationship with feed conversion and extrapolate beyond those points. [Digitized inputs for this comparison](https://github.com/pliedo/rd-vs-aaf-replication/blob/8f541015ef3f1cef87467cd823b55f60ae478159/data/public_hysys_yields.csv) · [Figure 9: hydrogen use](https://docs.nlr.gov/docs/fy24osti/87803.pdf#page=43)
 
 | Figure | Setting | Feed conversion (wt. %) | AAF | RD | Naphtha | Estimated hydrogen |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -19,7 +21,7 @@ The table reports fuel yields and hydrogen use in kilograms per 100 kg of feed. 
 | D-3 | Third marker | 77.3 | 46.4 | 23.9 | 13.3 | 4.715 |
 | D-3 | Naphtha maximum | 86.1 | 32.1 | 14.5 | 30.9 | 5.155 |
 
-The authors also shared the underlying process simulations, which give the joint refinery 17 operating settings. We use the four digitized settings in the main analysis so readers can reproduce it with public data.
+The authors also shared the underlying process simulations, which give the joint refinery 17 operating settings. The tables below label the digitized case “Public 4” and the full grid “Private 17.”
 
 ## How we compared the inputs
 

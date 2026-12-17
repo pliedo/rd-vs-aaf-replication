@@ -17,6 +17,7 @@ stopifnot(identical(sim$prices, reference_prices))
 samples <- rbind(break_even_samples, relative_samples, capital_samples, timing_samples)
 source("code/checks.R", local = TRUE)
 check_price_generator()
+check_naphtha(sim, quantities, margins, feed_cost, p)
 check_refinery_math(schedules)
 check_volatility()
 check_experiment_results(samples, p)
@@ -25,5 +26,8 @@ check_experiment_results(samples, p)
 source("code/price_figures.R", local = TRUE)
 price_figures(sim, p$illustrative_path_id, figures)
 support_summary <- report_results(samples, sim, figures, tables)
+
+# 4. Reproduce the price comparison without changing the main experiment objects.
+source("code/naphtha_pricing.R", local = new.env(parent = environment()))
 message("All checks passed. ", length(sim$dates), " months and ", length(sim$path_id),
         " shared paths. Figures and tables written to ", output_dir, ".")
