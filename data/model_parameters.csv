@@ -1,22 +1,22 @@
-parameter,value,unit
-feed_basis,100,kg
-specialized_temperature,400,degrees F
-fixed_joint_temperature,400,degrees F
-aaf_density,760,kg/m3
-rd_density,780,kg/m3
-naphtha_density,740,kg/m3
-hydrogen_price,0.80,2025 USD/lb
-annual_discount_rate,0.12,fraction
-incremental_capex,20000000,2025 USD
-capex_reference_volume_capacity,100000000,US gal/year
-annual_feed_mass_throughput,,kg/year
-start_year,2029,calendar year
-months,240,months
-burn_in,400,months
-independent_paths,500,paths
-total_paths,1000,paths
-r_seed,20261029,integer
-illustrative_path_id,700,one-based index
-cpi_u_2025,321.943,index 1982-84=100
-soybean_oil_lb_per_us_gal,7.66,lb/US gal for capital scaling
-rd_support,0,2025 USD per RD gal
+parameter,value,unit,description
+feed_basis,100,kg,Soybean oil processed in one batch in both configurations. Must match the HYSYS yields.
+specialized_temperature,400,degrees F,Private grid only. Identifies the specialized RD benchmark.
+fixed_joint_temperature,400,degrees F,Private grid only. Identifies the joint setting used to measure switching.
+aaf_density,760,kg/m3,Converts jet fuel mass to gallons of AAF.
+rd_density,780,kg/m3,Converts renewable diesel mass to gallons of RD.
+naphtha_density,740,kg/m3,Converts naphtha mass to gallons valued at the gasoline price.
+hydrogen_price,0.80,2025 USD/lb,Cost per pound of hydrogen. Pounds consumed vary by setting.
+annual_discount_rate,0.12,fraction,Effective annual discount rate. Month 1 has weight 1.
+incremental_capex,20000000,2025 USD,Reference investment in experiment 3. The grid runs from zero to twice this amount.
+capex_reference_volume_capacity,100000000,US gal/year,Annual soybean oil intake used to scale capital costs in experiment 3.
+annual_feed_mass_throughput,,kg/year,Optional annual intake in experiment 3. Leave blank to convert the reference volume to mass.
+start_year,2029,calendar year,January of this year is month 1 for the EIA and USDA inputs.
+months,240,months,Number of operating months retained on every path.
+burn_in,400,months,Initial simulated months discarded before operations begin.
+independent_paths,500,paths,Number of independent draws of the three fuels' joint shock histories.
+total_paths,1000,paths,Includes the sign reversal of every shock history. Must equal twice independent_paths.
+r_seed,20261029,integer,Resets the random draws so each experiment uses the same paths.
+illustrative_path_id,700,one-based index,Path shown with the EIA anchors in the price figure.
+cpi_u_2025,321.943,index 1982-84=100,Base CPI for converting historical spot prices to 2025 dollars.
+soybean_oil_lb_per_us_gal,7.66,lb/US gal for capital scaling,Converts soybean oil intake from gallons to pounds in experiment 3.
+rd_support,0,2025 USD per RD gal,Fixed RD support in experiments 2 to 4. Experiment 1 solves for common RD and AAF support.

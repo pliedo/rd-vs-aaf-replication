@@ -1,3 +1,6 @@
+# Individual experiments draw their own histograms. run_all.R also combines
+# their path-level outcomes to compare support across volatility deciles.
+
 volatility_scores <- function(sim) {
   sd_by_fuel <- function(around_baseline) {
     vapply(names(sim$prices), function(f) {
@@ -94,27 +97,5 @@ report_results <- function(samples, sim, figure_dir, table_dir) {
   })
   write.csv(do.call(rbind, contrasts), file.path(table_dir, "volatility_deciles.csv"), row.names = FALSE)
 
-  timing <- c(continuous = "Continuous", intermittent_4 = "4 years on / 4 off",
-              intermittent_8 = "8 years on / 8 off", first_4 = "First 4 years only",
-              first_8 = "First 8 years only", delay_4 = "Start after 4 years", delay_8 = "Start after 8 years")
-  plot_group <- function(exp, measure, filename, heading, xlabel, labels) {
-    d <- samples[samples$experiment == exp & samples$measure == measure, ]
-    threshold_histograms(d, file.path(figure_dir, paste0(filename, ".png")), heading, xlabel, labels)
-  }
-  plot_group("break_even", "common_rate", "break_even", "Operating break-even",
-             "Common support for RD and AAF (2025 USD/gal)",
-             c(specialized = "Specialized RD", joint = "Flexible joint", first = "First refinery"))
-  naphtha <- unique(samples$scenario[samples$experiment == "relative_support"])
-  plot_group("relative_support", "aaf_premium", "relative_support", "Parity with naphtha support",
-             "AAF support minus RD support (2025 USD/gal)",
-             setNames(paste0("Naphtha $", sub("naphtha_", "", naphtha), "/gal"), naphtha))
-  capital <- unique(samples$scenario[samples$experiment == "capital"])
-  plot_group("capital", "aaf_premium", "capital_cost", "Parity after incremental investment",
-             "AAF support minus RD support (2025 USD/gal)",
-             setNames(paste0("Investment $", sub("capex_", "", capital)), capital))
-  plot_group("timing", "paid_aaf_rate", "timing_rates", "Parity under different payment schedules",
-             "AAF support in paid months (2025 USD/gal)", timing)
-  plot_group("timing", "change_from_continuous", "timing_changes", "Change from continuous support on the same path",
-             "Change in required AAF support (2025 USD/gal)", timing)
   invisible(summary)
 }
