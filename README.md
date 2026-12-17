@@ -2,21 +2,46 @@
 
 This replication compares a renewable diesel (RD) refinery with a joint refinery that produces RD, alternative aviation fuel (AAF), and naphtha. Each month the joint refinery chooses its operating setting after observing fuel prices and the support available. Both refineries process the same 100 kg of soybean oil per batch.
 
-## Run the analysis
+## Run one experiment
 
-From a clean checkout, run the following command with base R 4.5.0. All inputs are included.
+Use base R 4.5.0 with the repository root as the working directory. All public inputs are included. For example, to see how naphtha support affects the AAF premium, run this command.
+
+```sh
+Rscript --vanilla code/experiment_2_relative_support.R
+```
+
+In RStudio, open the same script and run the numbered sections in order. After step 1, inspect `q_rd` and `q` for the specialized and joint yields. After step 3, inspect `subset(relative_support, path_id == 700)` to compare all three naphtha cases on the same price path.
+
+Each experiment recreates the 1,000 price paths from the same seed, prints its results and writes its own tables and figures. No earlier experiment or saved simulation is required. To keep a sensitivity run separate, append an output directory to the command, for example `results_trial`.
+
+## Where the assumptions and calculations enter
+
+| File | What to look for |
+| --- | --- |
+| [model_parameters.csv](data/model_parameters.csv) | Shared assumptions, units and how each value is used. These include the 12% annual discount rate, $0.80/lb hydrogen, 100 kg batch, fuel densities, 240 operating months, seed and plant throughput. |
+| [estimate_and_simulate_prices.R](code/estimate_and_simulate_prices.R) | Steps 2 and 3 estimate the fuel-specific AR models and the Gaussian copula. Steps 4–7 turn correlated shocks into monthly fuel prices. |
+| [load_hysys.R](code/load_hysys.R) | Selects the specialized RD benchmark and the four joint settings from the [published yields](data/public_hysys_yields.csv). |
+| [refinery.R](code/refinery.R) | Matches USDA soybean oil prices to months, converts yields to gallons and calculates margins. Step 5 chooses the most profitable setting each month and solves for support on each path. |
+
+The treatment levels appear in the experiment that varies them. For example, change `naphtha_rates` in experiment 2 or inspect `schedules` in experiment 4. [Source notes](data/SOURCES.txt) document the price series and engineering assumptions.
+
+## Run the full analysis
 
 ```sh
 Rscript --vanilla code/run_all.R
 ```
 
-The same command runs in [GitHub Actions](https://github.com/pliedo/rd-vs-aaf-replication/actions/workflows/replicate.yml). Each successful run provides a 30-day download of the figures and tables, including path-specific outcomes. The price matrices stay in memory and are shared across experiments. To export the full set separately, run `Rscript --vanilla code/price_paths.R /your/local/path/prices.rds`. The RDS contains three month-by-path price matrices, the matching dates, annual anchors expanded to months, and path IDs.
+[run_all.R](code/run_all.R) runs the same four scripts, verifies that their price matrices are identical, checks the results and generates the combined summary, volatility tables and price figures. Run it after changing shared inputs to refresh all outputs. The default destinations are `output/table` and `output/figure`.
+
+[GitHub Actions](https://github.com/pliedo/rd-vs-aaf-replication/actions/workflows/replicate.yml) runs the same command. Each successful run provides a 30-day download of the figures and tables, including path-specific outcomes.
 
 ## Prices
 
-[The price generator](code/price_paths.R) deflates 232 monthly Gulf Coast spot observations (June 2006–September 2025), removes calendar-month effects from log prices, and maps within-fuel ranks to normal scores. AR(1) and AR(2) use the same 230 response months. The diagnostic table reports AIC, BIC, the nested test of the second lag, AR root moduli and Ljung–Box tests at lags 6 and 12. The copula is the correlation of the rank-normalized, month-aligned AR(2) residuals.
+[The estimation and simulation script](code/estimate_and_simulate_prices.R) deflates 232 monthly Gulf Coast spot observations (June 2006–September 2025), removes calendar-month effects from log prices, and maps within-fuel ranks to normal scores. AR(1) and AR(2) use the same 230 response months. The diagnostic table reports AIC, BIC, the nested test of the second lag, AR root moduli and Ljung–Box tests at lags 6 and 12. The copula is the correlation of the rank-normalized, month-aligned AR(2) residuals.
 
 The simulation uses centered AR(2) scores with unit stationary variance. Starting with two zero lags, it discards 400 months and retains January 2029–December 2048. The 500 joint shock histories and their sign reversals give 1,000 paths. Interpolation in log prices maps the 5th, 50th and 95th percentiles to the three annual EIA supply-case/baseline prices. The adjacent slopes extend to probabilities zero and one.
+
+To export the simulated prices separately, run `Rscript --vanilla code/estimate_and_simulate_prices.R prices.rds`. The RDS contains three month-by-path price matrices, dates, monthly anchors, path IDs, historical prices and the seed.
 
 [Historical prices](output/figure/historical_prices.png) · [Path 700 and its EIA anchors](output/figure/illustrative_price_path.png) · [All price paths](output/figure/all_price_paths.png)
 
