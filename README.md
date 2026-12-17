@@ -4,7 +4,7 @@ This replication compares a renewable diesel (RD) refinery with a joint refinery
 
 ## Run one experiment
 
-Use base R 4.5.0 with the repository root as the working directory. All public inputs are included. For example, to see how naphtha support affects the AAF premium, run this command.
+Use base R 4.5.0 with the repository root as the working directory. All inputs required for the main replication are included. For example, to see how naphtha support affects the AAF premium, run this command.
 
 ```sh
 Rscript --vanilla code/experiment_2_relative_support.R
@@ -20,7 +20,7 @@ Each experiment recreates the 1,000 price paths from the same seed, prints its r
 | --- | --- |
 | [model_parameters.csv](data/model_parameters.csv) | Shared assumptions, units and how each value is used. These include the 12% annual discount rate, $0.80/lb hydrogen, 100 kg batch, fuel densities, 240 operating months, seed and plant throughput. |
 | [estimate_and_simulate_prices.R](code/estimate_and_simulate_prices.R) | Steps 2 and 3 estimate the fuel-specific AR models and the Gaussian copula. Steps 4–7 turn correlated shocks into monthly fuel prices. |
-| [load_hysys.R](code/load_hysys.R) | Selects the specialized RD benchmark and the four joint settings from the [published yields](data/public_hysys_yields.csv). |
+| [load_hysys.R](code/load_hysys.R) | Selects the specialized RD benchmark and the four joint settings from the [author-checked engineering yields](data/public_hysys_yields.csv). |
 | [refinery.R](code/refinery.R) | Matches USDA soybean oil prices to months, converts yields to gallons and calculates margins. Step 5 chooses the most profitable setting each month and solves for support on each path. |
 
 The treatment levels appear in the experiment that varies them. For example, change `naphtha_rates` in experiment 2 or inspect `schedules` in experiment 4. [Source notes](data/SOURCES.txt) document the price series and engineering assumptions.
@@ -64,6 +64,6 @@ Each path's volatility score averages three sample standard deviations in USD/ga
 
 ## Inputs and units
 
-[Source notes](data/SOURCES.txt) document access dates, units and transformations. The public engineering grid uses the four marked joint settings in Rosales Calderon et al. (2024), Figure D-3, and the highest plotted RD setting in Figure D-2. Hydrogen consumption follows the operating line in Figure 9. For a private sensitivity run, switch the two input lines in [load_hysys.R](code/load_hysys.R), set `RD_AAF_PRIVATE_HYSYS` to a local CSV, and pass a separate results directory to `run_all.R`.
+[Source notes](data/SOURCES.txt) document access dates, units and transformations. The engineering grid contains four paired HYSYS settings (400, 660, 720 and 800°F) per configuration corresponding approximately to those plotted in Figures D-2 and D-3 of Rosales Calderon et al. (2024). We cross-checked the digitization against the author-provided mass balances and use the original numerical yields and hydrogen consumption for these eight rows. The specialized benchmark is fixed at 400°F; the joint plant can choose among the four settings. The full precision and temperatures come from the original HYSYS data, not from figure digitization. For a private sensitivity run, switch the two input lines in [load_hysys.R](code/load_hysys.R), set `RD_AAF_PRIVATE_HYSYS` to a local CSV, and pass a separate results directory to `run_all.R`.
 
 Prices and support are in 2025 USD per US gallon. Fuel quantities are gallons per 100 kg batch. In the timing table, discounted gallons and dollars assume one batch processed every month. Multiplication by batches per month gives the plant totals. Scenario settings are in [model_parameters.csv](data/model_parameters.csv) and the four experiment scripts.

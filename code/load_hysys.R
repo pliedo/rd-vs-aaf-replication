@@ -13,8 +13,8 @@ stopifnot(is.numeric(amounts), all(is.finite(amounts)), all(amounts >= 0),
           all(hysys$feed_kg == parameters$value[parameters$parameter == "feed_basis"]),
           all(hysys$mode %in% c("diesel_fractionation", "jet_fractionation")))
 
-# 2. Figure D-2 gives the specialized benchmark. All four markers in D-3
-# are available to the joint plant. Its RD maximum is a reference for
+# 2. The four paired author-checked settings correspond to the figures.
+# The specialized benchmark is fixed; all four joint settings are available. Its RD maximum is a reference for
 # measuring how often the plant switches away from this setting.
 joint_rows <- hysys$mode == "jet_fractionation"
 if ("feed_conversion_wt_pct" %in% names(hysys)) {
@@ -22,6 +22,17 @@ if ("feed_conversion_wt_pct" %in% names(hysys)) {
   rd_benchmark <- !joint_rows & hysys$setting == "rd_max"
   joint_benchmark <- joint_rows & hysys$setting == "rd_max"
   stopifnot(sum(joint_rows) == 4L)
+  if ("temperature_F" %in% names(hysys)) {
+    a <- hysys[!joint_rows, ]; b <- hysys[joint_rows, ]
+    a <- a[order(a$temperature_F), ]; b <- b[order(b$temperature_F), ]
+    stopifnot(identical(a$temperature_F, b$temperature_F),
+              all(a$temperature_F == c(400, 660, 720, 800)),
+              all(abs(a$rd_kg - b$rd_kg - b$jet_kg) < 1e-9),
+              all(abs(a$naphtha_kg - b$naphtha_kg) < 1e-9),
+              all(abs(a$hydrogen_kg - b$hydrogen_kg) < 1e-9),
+              all(a$jet_kg == 0))
+    hysys$operating_setting <- paste0(hysys$temperature_F, " F")
+  }
 } else {
   # The restricted grid identifies the two benchmarks by temperature.
   stopifnot("temperature_F" %in% names(hysys), sum(joint_rows) == 17L)
