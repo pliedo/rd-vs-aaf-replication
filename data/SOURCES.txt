@@ -1,53 +1,48 @@
 RD vs AAF replication inputs
 Access date: 2026-12-03 unless indicated below (Mexico City).
 
-1. EIA AEO 2026 projected fuel prices
+1. EIA AEO 2026 projected wholesale fuel prices (2026-12-19)
+https://www.eia.gov/opendata/bulk/AEO2026.zip
+https://www.eia.gov/outlooks/aeo/supplement/excel/suptab_57.xlsx
+Inputs: data/aeo2026_fuel_anchors.csv
+Table 57, United States, wholesale price components (2025 USD per US gallon):
+diesel row 17, motor gasoline row 24, kerosene-type jet fuel row 31.
+Extract AEO2026.txt from the bulk ZIP; for each case HIGHOGS, CB2026,
+LOWOGS and each product DSL, MGS, JFL select series
+AEO.2026.<case>.PRCE_COMP_NA_NA_<product>_WHP_NA_Y13DLRPGLN.A
+Match the 2029–2048 annual observations by year. The national baseline
+workbook agrees to within 0.0000005 USD/gal with the bulk observations.
+The standalone wholesale gasoline CSV is an independent cross-check.
+The prices are already expressed in 2025 dollars. Do not deflate again.
+Assign High Oil and Gas Supply to p05, Counterfactual Baseline to p50,
+and Low Oil and Gas Supply to p95. These are study percentile assignments.
+Use wholesale diesel and jet directly and multiply each gasoline anchor
+by 0.75 for renewable naphtha; hold annual anchors constant within years.
+The historical AR and copula continue to use Gulf Coast heavy naphtha.
+
+1b. End-user price sensitivity
 https://www.eia.gov/outlooks/aeo/excel/aeotab12.xlsx
 https://www.eia.gov/outlooks/aeo/excel/sidecases/highogs/aeotab12.xlsx
 https://www.eia.gov/outlooks/aeo/excel/sidecases/lowogs/aeotab12.xlsx
-Inputs: data/aeo2026_fuel_anchors.csv
-Table 12, Petroleum and Other Liquids Prices. Year headings in row 10.
-Rows 40 and 41 give kerosene-type jet fuel and on-road distillate diesel
-in 2025 USD per US gallon. The on-road diesel series includes federal
-and state taxes. Only the sensitivity calculation uses row 39, the
-sales-weighted price of motor gasoline including federal, state and
-local taxes. Table 12 does not list a naphtha price.
+Input: data/aeo2026_end_user_fuel_anchors.csv
+Table 12, Petroleum and Other Liquids Prices. Rows 39, 40 and 41 give
+motor gasoline, kerosene-type jet fuel and on-road distillate diesel in
+2025 USD per gallon. The diesel and gasoline prices include taxes.
+The separate sensitivity uses only end-user diesel and jet; naphtha
+remains 75% of wholesale gasoline. Gasoline end-user data are retained
+for reference. These prices include downstream components, whereas
+Table 57 separates wholesale prices from distribution costs and taxes.
 
-For the naphtha anchors, take the Brent spot price in row 13 (2025 USD
-per barrel) and divide by 42 US gallons per barrel. These observations
-are labelled brent in the CSV. The zero spread assumption applies to
-the three annual anchors only. The historical fit uses naphtha. The
-Brent inputs were checked against all three Table 12 workbooks on
-2026-12-17. See misc/naphtha-pricing.md for alternative spreads.
-
-For each year from 2029 through 2048, assign High Oil and Gas Supply
-to p05, Counterfactual Baseline to p50 and Low Oil and Gas Supply
-to p95. These are the study's percentile assignments. Hold the three
-annual anchors constant within each calendar year.
-
-1b. Alternative wholesale gasoline valuation (2026-12-19)
-https://www.eia.gov/opendata/bulk/AEO2026.zip
-https://www.eia.gov/outlooks/aeo/supplement/excel/suptab_57.xlsx
-Input: data/aeo2026_wholesale_gasoline.csv
-AEO 2026 Table 57, United States, row 24, motor gasoline wholesale price
-(2025 USD per US gallon). In AEO2026.txt, select the following series:
-AEO.2026.HIGHOGS.PRCE_COMP_NA_NA_MGS_WHP_NA_Y13DLRPGLN.A
-AEO.2026.CB2026.PRCE_COMP_NA_NA_MGS_WHP_NA_Y13DLRPGLN.A
-AEO.2026.LOWOGS.PRCE_COMP_NA_NA_MGS_WHP_NA_Y13DLRPGLN.A
-Keep 2029–2048 and match by year in columns high_ogs, baseline and
-low_ogs respectively. The baseline also matches the national workbook
-at the precision of the bulk series. Do not use Table 12 retail gasoline
-for this calculation.
-
+1c. Renewable naphtha valuation
 https://www.epa.gov/system/files/documents/2026-03/420r26011.pdf#page=367
 https://www.epa.gov/system/files/documents/2026-03/420r26011.pdf#page=389
 EPA-420-R-26-011, March 2026, Tables 10.1.2.5.2-1 and 10.2.1.1-1.
 The hydrocracking cost analysis credits naphtha at $1.61 or $4.64 per
 gallon. Dividing the low valuation by the separate 2026 wholesale gasoline
 projection ($2.18 per gallon) gives 0.739. Both quotes are in 2024
-dollars. The ratio is dimensionless. The 75% share and 65% and 85%
-sensitivity cases are study assumptions. Only code/naphtha_gasoline_proxy.R
-uses them. The experiments continue to use the Brent series in section 1.
+dollars. The ratio is dimensionless. The 75% anchor share and 65% and 85%
+sensitivity cases are study assumptions, not EPA transaction prices.
+See misc/naphtha-gasoline-proxy.md and misc/naphtha-pricing.md.
 
 2. USDA soybean oil price projection
 https://www.ers.usda.gov/media/20856/oce-2026-1.pdf#page=49
@@ -102,8 +97,8 @@ Spot Price FOB (RBRTE) by 42 to obtain brent_nominal_usd_per_gal.
 Store all three conversions to ten decimals. Match by calendar month,
 without filling any values. Only naphtha enters the main historical
 fit from these three columns. The other two series are benchmarks for
-comparison. The heavy naphtha price represents the commodity
-value of the HEFA coproduct. No renewable premium is assumed.
+comparison. Heavy naphtha supplies the historical dynamics, not the future price level.
+The renewable commodity anchor is 75% of wholesale gasoline; support is separate.
 
 5. BLS historical CPI-U
 https://download.bls.gov/pub/time.series/cu/cu.data.1.AllItems

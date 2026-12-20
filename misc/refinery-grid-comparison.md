@@ -1,6 +1,6 @@
 # Refinery sensitivity to the operating grid
 
-This sensitivity exercise values naphtha at the gasoline price and compares four digitized settings with the full engineering grid. The [main estimates](../output/table/support_summary.csv) use [four author-checked settings](../data/public_hysys_yields.csv) and [Gulf Coast naphtha prices](naphtha-pricing.md).
+This sensitivity exercise values naphtha at the gasoline price and compares four digitized settings with the full engineering grid. The [main estimates](../output/table/support_summary.csv) use [four author-checked settings](../data/public_hysys_yields.csv) and [wholesale price anchors](naphtha-gasoline-proxy.md). The figures and results below belong to the separate grid comparison under its own gasoline-price assumption; they are not estimates under the main wholesale specification.
 
 The 17-setting analysis gives the same refinery ranking without support on all 1,000 price paths, and mean AAF support for parity differs by about 6¢ per gallon. Holding the other engineering inputs fixed, reducing the authors’ grid from 17 to four settings leaves baseline parity unchanged at the reported precision.
 

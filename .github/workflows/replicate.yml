@@ -23,6 +23,8 @@ jobs:
           r-version: '4.5.0'
       - name: Generate paths, run checks and solve the four experiments
         run: Rscript --vanilla code/run_all.R
+      - name: Run end-user price sensitivity
+        run: RD_AAF_PRICE_BASIS=end_user Rscript --vanilla code/run_all.R
       - name: Save figures and tables
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -30,5 +32,7 @@ jobs:
           path: |
             output/figure/*.png
             output/table/*.csv
+            output/end_user/figure/*.png
+            output/end_user/table/*.csv
           retention-days: 30
           if-no-files-found: error

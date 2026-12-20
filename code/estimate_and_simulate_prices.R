@@ -96,20 +96,30 @@ ar_diagnostics <- do.call(rbind, diagnostics_by_fuel)
 # for the same historical month, so the correlation is contemporaneous.
 copula <- cor(innovation_scores)
 
-# 4. Use AEO jet and diesel prices directly. Table 12 has no naphtha
-# projection. For its three annual anchors assume zero spread to Brent
-# in USD/gal. The monthly dynamics above come from Gulf Coast naphtha.
+# 4. Use AEO Table 57 wholesale diesel and jet; renewable naphtha is
+# valued at 75% of wholesale gasoline in each annual supply case.
+# The separate end-user sensitivity changes diesel and jet only.
+# The historical dynamics above remain unchanged.
 dates <- seq(as.Date(sprintf("%04d-01-01", as.integer(p$start_year))),
              by = "month", length.out = p$months)
 years <- as.integer(format(dates, "%Y"))
 annual <- read.csv("data/aeo2026_fuel_anchors.csv")
-stopifnot(!anyDuplicated(annual[c("year", "fuel")]))
+price_basis <- Sys.getenv("RD_AAF_PRICE_BASIS", "wholesale")
+stopifnot(price_basis %in% c("wholesale", "end_user"),
+          !anyDuplicated(annual[c("year", "fuel")]),
+          p$naphtha_gasoline_share > 0, p$naphtha_gasoline_share <= 1)
+if (price_basis == "end_user") {
+  end_user <- read.csv("data/aeo2026_end_user_fuel_anchors.csv")
+  annual <- rbind(subset(annual, fuel == "gasoline"),
+                  subset(end_user, fuel %in% c("diesel", "jet")))
+}
 annual_anchors <- function(fuel, annual, years) {
-  benchmark <- if (fuel == "naphtha") "brent" else fuel
+  benchmark <- if (fuel == "naphtha") "gasoline" else fuel
   rows <- annual[annual$fuel == benchmark, ]
   a <- rows[match(years, rows$year),
             c("p05_2025_usd_per_gal", "p50_2025_usd_per_gal", "p95_2025_usd_per_gal")]
   names(a) <- c("low", "median", "high")
+  if (fuel == "naphtha") a <- a * p$naphtha_gasoline_share
   stopifnot(all(is.finite(as.matrix(a))), all(a$low > 0),
             all(a$low < a$median), all(a$median < a$high))
   a
@@ -174,13 +184,15 @@ sim <- list(dates = dates, path_id = seq_len(p$total_paths), prices = prices,
 # script, its optional command-line argument is the output directory instead.
 args <- if (interactive()) character() else commandArgs(trailingOnly = TRUE)
 if (length(args) > 1L) stop("Supply at most one output path.")
-output_dir <- "output"
+output_dir <- if (price_basis == "end_user") "output/end_user" else "output"
 if (sys.nframe() == 0L) {
   if (length(args)) saveRDS(sim, args[1])
   message(length(sim$path_id), " joint paths of ", length(sim$dates), " months generated.")
 } else if (length(args)) {
   output_dir <- args[1]
 }
+if (price_basis == "end_user" && normalizePath(output_dir, mustWork = FALSE) == normalizePath("output", mustWork = FALSE))
+  stop("End-user sensitivity must use a separate output directory.")
 tables <- file.path(output_dir, "table")
 figures <- file.path(output_dir, "figure")
 dir.create(tables, recursive = TRUE, showWarnings = FALSE)

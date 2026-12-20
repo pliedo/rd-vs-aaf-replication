@@ -64,38 +64,27 @@ annual_gap <- tapply(n - brent, year, mean)
 extremes <- range(annual_gap[table(year) == 12L])
 cat("Range of complete calendar-year naphtha minus Brent averages (USD/gal):", extremes, "\n")
 
-# 3. Fit the EIA gasoline alternative on the same dates. The common first
-# two rows of the Cholesky factor keep diesel and jet identical path by path.
-common <- c("diesel", "jet")
-gas_fit <- fit_price(eia_gas, history$month, "gasoline")
-gas_scores <- cbind(innovation_scores[, common], gasoline = normal_scores(gas_fit$residual))
-gas_paths <- simulate_prices(c(fits[common], list(gasoline = gas_fit)), cor(gas_scores),
-                             c(anchors[common], list(gasoline = annual_anchors("gasoline", annual, years))), p)
-stopifnot(identical(gas_paths[common], sim$prices[common]))
-shifted <- function(gap) {
+# 3. Vary the renewable naphtha anchor share with identical latent shocks.
+# Diesel and jet prices are fixed path by path; support is added separately.
+gas <- annual_anchors("gasoline", annual, years)
+share_cases <- sort(unique(c(.65, p$naphtha_gasoline_share, .85)))
+compare <- function(share) {
   a <- anchors
-  a$naphtha <- a$naphtha + gap
-  stopifnot(all(a$naphtha$low > 0))
-  simulate_prices(fits, copula, a, p)$naphtha
-}
-compare <- function(price) {
-  # Revalue naphtha for both configurations, retaining the same HYSYS grid.
-  sim$prices$naphtha <- price
+  a$naphtha <- gas * share
+  paths <- simulate_prices(fits, copula, a, p)
+  stopifnot(identical(paths[c("diesel", "jet")], sim$prices[c("diesel", "jet")]))
+  sim$prices <- paths
   source("code/refinery.R", local = TRUE)
   do.call(rbind, lapply(c(0, 1, 2), function(rate) {
-    out <- solve_support(model, rd_rate = p$rd_support, naphtha_rate = rate)
-    data.frame(support = rate, price = mean(price), premium = mean(out$rate - p$rd_support),
-               switching_pct = 100 * mean(out$away_from_fixed_share))
+    result <- solve_support(model, rd_rate = p$rd_support, naphtha_rate = rate)
+    data.frame(share = share, support = rate, price = mean(paths$naphtha),
+               premium = mean(result$rate - p$rd_support),
+               switching_pct = 100 * mean(result$away_from_fixed_share))
   }))
 }
-# Isolate the effect of changing only the historical dynamics.
-gas_level <- anchors
-gas_level$naphtha <- annual_anchors("gasoline", annual, years)
-alternative <- simulate_prices(fits, copula, gas_level, p)
-print(rbind(gasoline = compare(gas_paths$gasoline),
-            naphtha_at_gasoline_anchors = compare(alternative$naphtha),
-            naphtha = compare(sim$prices$naphtha),
-            low = compare(shifted(extremes[1])), high = compare(shifted(extremes[2]))))
+comparison <- do.call(rbind, lapply(share_cases, compare))
+print(comparison)
+write.csv(comparison, file.path(tables, "naphtha_share_sensitivity.csv"), row.names = FALSE)
 
 # 4. The sign is the same for both series. A negative value means that
 # naphtha traded below the comparison price.
@@ -129,3 +118,31 @@ tryCatch({
   mtext("Monthly observations from June 2006 to September 2025. The first and last years are partial.",
         side = 1, line = 2.65, adj = 0, cex = .78, col = "#456173")
 }, finally = dev.off())
+
+
+# 5. Regenerate the pricing note using the same results.
+note_dir <- if (length(args)) args[1] else "misc"
+dir.create(note_dir, recursive = TRUE, showWarnings = FALSE)
+figure_link <- if (length(args)) "figure/naphtha_spreads.png" else "../output/figure/naphtha_spreads.png"
+early_stats <- describe(early)
+late_stats <- describe(late)
+ci <- change(100 * (1 - n/g))
+rows <- vapply(share_cases, function(sh) {
+  d <- comparison[comparison$share == sh, ]
+  sprintf("| %.0f%% | %.3f | %.3f | %.3f | %.1f%% |", 100*sh,
+          d$premium[1], d$premium[2], d$premium[3], d$switching_pct[3])
+}, character(1))
+writeLines(c(
+  "# Historical naphtha benchmarks and model sensitivity", "",
+  "The [wholesale gasoline proxy note](naphtha-gasoline-proxy.md) explains the product, historical movements, EPA valuation and the 75% benchmark used in the main experiments. This companion note examines the stability of conventional heavy naphtha prices and tests the impact of alternative anchor shares.", "",
+  "## Historical benchmark stability", "",
+  sprintf("Across the matched monthly sample, the heavy naphtha share of gasoline averaged %.1f%%. The average discount increased from %.1f%% through 2015 to %.1f%% thereafter (%.1f percentage points, HAC 95%% interval %.1f to %.1f). The April 2015 change to a barge assessment complicates inference.", 100*mean(n/g), early_stats["mean_discount_pct"], late_stats["mean_discount_pct"], ci[1], ci[2], ci[3]), "",
+  paste0("![Annual differences relative to gasoline and Brent](", figure_link, ")"), "",
+  sprintf("In 2016–September 2025, same-month Brent tracked conventional heavy naphtha with MAE $%.3f/gal. The earlier percentage and fixed-dollar gasoline discounts gave $%.3f and $%.3f. These are contemporaneous comparisons, not forecasts of renewable naphtha. Brent is a crude oil benchmark and is not an experiment anchor.", score(brent)["mae"], score(g*mean((n/g)[early]))["mae"], score(g+mean((n-g)[early]))["mae"]), "",
+  "## Sensitivity of experiment 2 to the renewable naphtha valuation", "",
+  "Each row retains the same monthly naphtha AR(2) dynamics, copula, wholesale diesel and jet prices, engineering grid and 1,000 common shock paths. Only the three annual naphtha anchors change proportionally with the gasoline share. The table reports mean AAF premiums in 2025 USD/gal and the share of months away from the fixed joint setting at $2/gal naphtha support.", "",
+  "| Gasoline share | No naphtha support | $1/gal | $2/gal | Switching at $2/gal |",
+  "| ---: | ---: | ---: | ---: | ---: |", rows, "",
+  "At the fixed 400°F setting both refineries yield the same quantity of naphtha. Its value cancels in their margin difference there; it affects relative support when the joint refinery changes setting and affects absolute operating break-even even without switching.", "",
+  "Run `Rscript --vanilla code/naphtha_pricing.R` to regenerate this note and table. See [source definitions](../data/SOURCES.txt)."
+), file.path(note_dir, "naphtha-pricing.md"), useBytes = TRUE)

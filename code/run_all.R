@@ -27,9 +27,22 @@ source("code/price_figures.R", local = TRUE)
 price_figures(sim, p$illustrative_path_id, figures)
 support_summary <- report_results(samples, sim, figures, tables)
 
-# 4. Reproduce the two pricing notes in separate environments. The gasoline
-# proxy is an alternative valuation and does not change the experiments.
-source("code/naphtha_pricing.R", local = new.env(parent = environment()))
-source("code/naphtha_gasoline_proxy.R", local = new.env(parent = environment()), encoding = "UTF-8")
+# 4. Reproduce the pricing notes for the main run only.
+if (price_basis == "wholesale") {
+  source("code/naphtha_pricing.R", local = new.env(parent = environment()))
+  source("code/naphtha_gasoline_proxy.R", local = new.env(parent = environment()), encoding = "UTF-8")
+}
+# For the default paired sensitivity compare the complete summaries by experiment.
+if (price_basis == "end_user" && output_dir == "output/end_user" &&
+    file.exists("output/table/support_summary.csv")) {
+  main <- read.csv("output/table/support_summary.csv")
+  sensitivity <- read.csv(file.path(tables, "support_summary.csv"))
+  comparison <- merge(main, sensitivity, by = c("experiment", "scenario", "measure"),
+                      suffixes = c("_wholesale", "_end_user"))
+  stopifnot(nrow(comparison) == nrow(main), nrow(main) == nrow(sensitivity),
+            all(comparison$paths_wholesale == comparison$paths_end_user))
+  comparison$mean_difference <- comparison$mean_end_user - comparison$mean_wholesale
+  write.csv(comparison, file.path(tables, "price_basis_comparison.csv"), row.names = FALSE)
+}
 message("All checks passed. ", length(sim$dates), " months and ", length(sim$path_id),
         " shared paths. Figures and tables written to ", output_dir, ".")

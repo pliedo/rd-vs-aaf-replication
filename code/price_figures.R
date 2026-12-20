@@ -30,7 +30,7 @@ price_figures <- function(sim, illustrative_id, figure_dir) {
       a <- sim$anchors[[f]]
       price <- sim$prices[[f]]
       dates <- sim$dates
-      label <- if (f == "naphtha") "Naphtha (Brent anchors)" else labels[[f]]
+      label <- if (f == "naphtha") "Naphtha (wholesale gasoline share)" else labels[[f]]
       panel(dates, range(price, a$low, a$high), label)
       if (all_paths) {
         matlines(as.numeric(dates), price, lty = 1, lwd = 0.5,

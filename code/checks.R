@@ -3,8 +3,7 @@ assert_close <- function(actual, expected, tolerance = 1e-8) {
             all(abs(actual - expected) <= tolerance))
 }
 
-# Check the observed naphtha series, the Brent conversion and the revenue
-# term separately. Gasoline belongs only to the alternative valuation.
+# Check observed naphtha, all three wholesale anchors and the revenue term.
 check_naphtha <- function(sim, quantities, margins, feed_cost, p) {
   stopifnot(identical(names(sim$prices), c("diesel", "jet", "naphtha")))
   raw <- read.csv("data/historical_fuel_and_cpi.csv")
@@ -14,11 +13,22 @@ check_naphtha <- function(sim, quantities, margins, feed_cost, p) {
   # First and last matched Y values in the two Quality Bank exhibits.
   assert_close(42 * raw$naphtha_nominal_usd_per_gal[i[c(1, 115, 116, 232)]],
                c(82.2231, 47.7475, 40.1250, 68.4212))
-  a <- subset(read.csv("data/aeo2026_fuel_anchors.csv"), fuel == "brent")
-  assert_close(42 * a$p50_2025_usd_per_gal[a$year == 2029], 65.62287139892578)
-  i <- match(as.integer(format(sim$dates, "%Y")), a$year)
-  ref <- a[i, c("p05_2025_usd_per_gal", "p50_2025_usd_per_gal", "p95_2025_usd_per_gal")]
-  assert_close(as.matrix(sim$anchors$naphtha), as.matrix(ref))
+  wholesale <- read.csv("data/aeo2026_fuel_anchors.csv")
+  stopifnot(p$naphtha_gasoline_share == .75)
+  for (fuel in c("diesel", "jet", "naphtha")) {
+    source <- if (fuel != "naphtha" && price_basis == "end_user")
+      read.csv("data/aeo2026_end_user_fuel_anchors.csv") else wholesale
+    benchmark <- if (fuel == "naphtha") "gasoline" else fuel
+    a <- source[source$fuel == benchmark, ]
+    i <- match(as.integer(format(sim$dates, "%Y")), a$year)
+    ref <- a[i, c("p05_2025_usd_per_gal", "p50_2025_usd_per_gal", "p95_2025_usd_per_gal")]
+    if (fuel == "naphtha") ref <- ref * .75
+    assert_close(as.matrix(sim$anchors[[fuel]]), as.matrix(ref))
+  }
+  # The independent wholesale gasoline extraction supplies a cross-check.
+  gas <- read.csv("data/aeo2026_wholesale_gasoline.csv")
+  a <- subset(wholesale, fuel == "gasoline")
+  assert_close(as.matrix(a[match(gas$year, a$year), 3:5]), as.matrix(gas[, 2:4]))
   for (j in c(1L, which.max(quantities$naphtha))) {
     q <- quantities[j, ]
     implied <- margins[[j]] + feed_cost + q$hydrogen_cost -
