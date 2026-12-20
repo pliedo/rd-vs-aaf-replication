@@ -86,55 +86,107 @@ print(data.frame(year = wholesale$year, proxy))
 print(sapply(setNames(sensitivity, paste0(100 * sensitivity, "%")),
              function(s) colMeans(prices * s)))
 
-# 5. Draw monthly histories with separate annual means, including partial years.
-extreme_date <- function(i) paste(month.abb[month[i]], year[i])
-x <- year+(month-0.5)/12
-ink <- "#172E47"
-muted <- "#465E72"
-draw <- function(y, pct, vector = FALSE) {
+# 5. Use one monthly curve and one connected annual series in each format.
+draw_png <- function(vals, pct) {
   file <- if (pct) "heavy_naphtha_share.png" else "heavy_naphtha_gap.png"
-  accent <- if (pct) "#208480" else "#BA5934"
-  monthly <- if (pct) "#51A7A2" else "#DA8B63"
-  ticks <- if (pct) seq(60,110,10) else seq(-0.25,1.5,0.25)
-  labels <- if (pct) paste0(ticks,"%") else sprintf("%.2f",ticks)
-  extrema <- if (pct) which.min(y) else which.max(y)
-  title <- if (pct) "Heavy naphtha as a share of gasoline" else "Gasoline minus heavy naphtha"
-  unit <- if (pct) "Percent of the gasoline price" else "2025 US dollars per gallon"
-  if (vector) svg(file.path(out,sub("\\.png$", ".svg", file)), width=11.33, height=4.39, pointsize=12, bg="white") else
-    png(file.path(out,file), width=2040, height=790, res=180, pointsize=12, bg="white")
+  png(file.path(out,file), width=2320, height=1080, res=192, pointsize=10, bg="white")
   on.exit(dev.off())
-  par(mar=c(2.7,4.25,4.4,1.25), family="sans", xaxs="i", yaxs="i", lend="butt")
+  par(mar=rep(0,4),family="sans",xaxs="i",yaxs="i",lend="round")
   plot.new()
-  plot.window(c(2006.25,2026.05), if (pct) range(c(56,111,y+1,y-1)) else range(c(-0.32,1.56,y+.03,y-.03)))
-  for (span in list(c(2016,2022), c(2024,2026.05))) rect(span[1], par("usr")[3], span[2], par("usr")[4], col="#F0F5F7", border=NA)
-  abline(h=ticks, col="#D8E1E8", lwd=0.9)
-  abline(h=if (pct) 100 else 0, lwd=1.3, col="#899AA8", lty=2)
-  axis(2, at=ticks, labels=labels, tick=FALSE, las=1, mgp=c(0,.47,0), col.axis=muted, cex.axis=.94)
-  yy <- c(seq(2006,2024,2), 2025)
-  axis(1, at=yy+.5, labels=yy, tick=FALSE, mgp=c(0,.58,0), col.axis=muted)
-  abline(v=2015.25,lty=3,lwd=1.4,col="#8A9CAB")
-  lines(x,y,lwd=1.85,col=monthly)
-  lines(tapply(x, year, mean), tapply(y, year, mean), col=ink, lwd=2.4, type="o", pch=16, cex=.65)
-  for (yr in unique(year)) {
-    take <- year==yr
-    segments(min(x[take])-.024,mean(y[take]),max(x[take])+.024,mean(y[take]),col=ink,lwd=3.6)
-  }
-  par(xpd=NA)
-  mtext(title,side=3,line=2.42,adj=0,cex=1.34,col=ink,font=2)
-  mtext(unit,side=3,line=.72,adj=0,cex=.99,col=muted)
-  legend("topright",inset=c(0,-.218),horiz=TRUE,legend=c("Monthly","Annual mean"),
-         col=c(monthly,ink),text.col=ink,lwd=c(2,3.6),bty="n",cex=.98,seg.len=2)
-  text(2015.05,if (pct) 61 else 1.34,"Apr 2015",adj=1,col=muted,cex=.85,font=2)
-  text(2015.05,if (pct) 57 else 1.2,"Tariff adopts barge quote",adj=1,col=muted,cex=.85)
-  points(x[extrema],y[extrema],pch=21,bg=accent,col="white",cex=1.22,lwd=1.1)
-  value <- if (pct) sprintf("%.1f%%", y[extrema]) else sprintf("$%.2f", y[extrema])
-  tag <- paste0(extreme_date(extrema), "   ", value)
-  text(x[extrema]-.22,y[extrema],tag,adj=1,col=ink,font=2,cex=.94)
+  plot.window(c(0,1160),c(540,0))
+  xx <- function(yr) 84+(yr-2006)*1039/20
+  low <- if (pct) 55 else -.3
+  high <- if (pct) 110 else 1.55
+  yy <- function(v) 104+(high-v)*364/(high-low)
+  ink <- "#163C5F"
+  monthly <- if (pct) "#6CBEB7" else "#E5A47E"
+  title <- if (pct) "Heavy naphtha as a percentage of gasoline" else "Gasoline minus heavy naphtha"
+  sub <- if (pct) "Monthly observations and annual means, 2006–2025" else "Monthly observations and annual means · 2025 US dollars per gallon"
+  text(84,29,title,adj=0,font=2,cex=1.8,col="#17304A")
+  text(84,57,sub,adj=0,col="#607080",cex=1.05)
+  breaks <- xx(c(2006,2016,2022,2024,2026))
+  rect(breaks[-5],104,breaks[-1],468,col=c("#EFF5FA","#EDF8F5","#FFF1EA","#F3F0FA"),border=NA)
+  text((breaks[-5]+breaks[-1])/2,83,c("2006–15","2016–21","2022–23","2024–25"),col="#526479",font=2,cex=.9)
+  ticks <- if(pct) seq(60,110,10) else seq(-.25,1.5,.25)
+  segments(84,yy(ticks),1123,yy(ticks),col="#D9E0E7")
+  text(72,yy(ticks),if(pct) paste0(ticks,"%") else sprintf("$%.2f",ticks),adj=1,col="#56687A")
+  xm <- xx(year+(month-.5)/12)
+  lines(xm,yy(vals),col=adjustcolor(monthly,alpha.f=.83),lwd=1.8)
+  lines(xx(unique(year)+.5),yy(tapply(vals,year,mean)),type="o",col=ink,lwd=3.7,pch=16,cex=.7)
+  segments(xx(2015.25),104,xx(2015.25),468,lty=2,col="#64748B")
+  ticks <- c(seq(2006,2024,2),2025)
+  text(xx(ticks+.5),492,ticks,col="#536579")
+  ix <- if(pct) which.min(vals) else which.max(vals)
+  points(xm[ix],yy(vals[ix]),pch=21,bg="#C95C45",col="white",cex=1.25,lwd=1.6)
+  v <- if(pct) sprintf("%.1f%%",vals[ix]) else sprintf("$%.2f",vals[ix])
+  text(xm[ix]-15,yy(vals[ix])-15,paste0(month.abb[month[ix]]," ",year[ix],": ",v),adj=1,col="#9F3D2E",font=2)
+  segments(c(84,229),511,c(124,276),511,col=c(monthly,ink),lwd=c(2.3,4))
+  text(c(131,283),511,c("Monthly","Annual average (connected)"),adj=0,col="#536579")
+  text(1123,511,"Apr 2015: quotation change",adj=1,cex=.9,col="#6A7787")
 }
-draw(share,TRUE)
-draw(gap,FALSE)
-draw(share,TRUE,TRUE)
-draw(gap,FALSE,TRUE)
+draw_png(share, TRUE)
+draw_png(gap, FALSE)
+
+write_trend_svg <- function(vals, pct) {
+  W <- 1160; H <- 540; L <- 84; R <- 37; T <- 104; B <- 72
+  low <- if (pct) 55 else -0.3
+  high <- if (pct) 110 else 1.55
+  xx <- function(yr) L + (yr - 2006) / 20 * (W-L-R)
+  yy <- function(value) T + (high - value) / (high-low) * (H-T-B)
+  f <- function(z) sprintf("%.1f", z)
+  line <- character()
+  add <- function(s) line <<- c(line, s)
+  add(sprintf('<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="0 0 %s %s">', W,H,W,H))
+  add(sprintf('<rect width="%s" height="%s" fill="#FFFFFF"/>',W,H))
+  add(sprintf('<text x="%s" y="37" font-size="24" font-family="Arial, sans-serif" fill="#17304A" font-weight="700">%s</text>',
+              L, if (pct) "Heavy naphtha as a percentage of gasoline" else "Gasoline minus heavy naphtha"))
+  add(sprintf('<text x="%s" y="62" font-size="14" font-family="Arial, sans-serif" fill="#607080">%s</text>',
+              L, if (pct) "Monthly observations and annual means, 2006–2025" else "Monthly observations and annual means · 2025 US dollars per gallon"))
+  starts <- c(2006,2016,2022,2024); ends <- c(2015,2021,2023,2025)
+  shades <- c("#EFF5FA","#EDF8F5","#FFF1EA","#F3F0FA")
+  for (i in seq_along(starts)) {
+    x1 <- xx(starts[i]); x2 <- xx(ends[i]+1)
+    add(sprintf('<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>',f(x1),T,f(x2-x1),H-T-B,shades[i]))
+    add(sprintf('<text x="%s" y="87" text-anchor="middle" fill="#526479" font-family="Arial, sans-serif" font-size="12" font-weight="600">%s–%s</text>',f((x1+x2)/2),starts[i],substring(as.character(ends[i]),3)))
+  }
+  ticks <- if(pct) seq(60,110,10) else seq(-.25,1.5,.25)
+  for (tick in ticks) {
+    y0 <- yy(tick)
+    add(sprintf('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#D9E0E7" stroke-width="1"/>',L,f(y0),W-R,f(y0)))
+    label <- if(pct) sprintf("%.0f%%",tick) else if(tick<0) sprintf("−%.2f",abs(tick)) else sprintf("$%.2f",tick)
+    add(sprintf('<text x="%s" y="%s" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">%s</text>', L-12,f(y0+5),label))
+  }
+  xmon <- xx(year + (month-.5)/12)
+  monthly_points <- paste(sprintf("%s,%s",f(xmon),f(yy(vals))),collapse=" ")
+  add(sprintf('<polyline points="%s" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>',
+              monthly_points, if(pct) "#6CBEB7" else "#E5A47E"))
+  years <- unique(year)
+  avg_val <- vapply(years,function(yr) mean(vals[year==yr]),numeric(1))
+  xannual <- xx(years+.5); yannual <- yy(avg_val)
+  add(sprintf('<polyline points="%s" fill="none" stroke="#163C5F" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>',
+              paste(sprintf("%s,%s",f(xannual),f(yannual)),collapse=" ")))
+  for(i in seq_along(years)) add(sprintf('<circle cx="%s" cy="%s" r="3" fill="#163C5F"/>',f(xannual[i]),f(yannual[i])))
+  add(sprintf('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#64748B" stroke-dasharray="5,4" stroke-width="1.2"/>',
+              xx(2015.25),T,xx(2015.25),H-B))
+  for (yr in c(seq(2006,2024,2),2025))
+    add(sprintf('<text x="%s" y="%s" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">%s</text>', f(xx(yr+.5)),H-B+29,yr))
+  ix <- if(pct) which.min(vals) else which.max(vals)
+  add(sprintf('<circle cx="%s" cy="%s" r="5" fill="#C95C45" stroke="white" stroke-width="1.6"/>',f(xmon[ix]),f(yy(vals[ix]))))
+  tag <- sprintf("%s %s: %s",month.abb[month[ix]],year[ix],if(pct) sprintf("%.1f%%",vals[ix]) else sprintf("$%.2f",vals[ix]))
+  add(sprintf('<text x="%s" y="%s" text-anchor="%s" fill="#9F3D2E" font-family="Arial, sans-serif" font-size="13" font-weight="700">%s</text>',
+              f(pmin(W-R-100,pmax(L+70,xmon[ix]+if(xmon[ix]>750) -15 else 15))),f(yy(vals[ix])-13),
+              if(xmon[ix]>750) "end" else "start",tag))
+  add(sprintf('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="2.3"/>',
+              L,H-29,L+40,H-29,if(pct) "#6CBEB7" else "#E5A47E"))
+  add(sprintf('<text x="%s" y="%s" font-family="Arial, sans-serif" font-size="13" fill="#536579">Monthly</text>',L+47,H-24))
+  add(sprintf('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#163C5F" stroke-width="4"/>',L+145,H-29,L+192,H-29))
+  add(sprintf('<text x="%s" y="%s" font-family="Arial, sans-serif" font-size="13" fill="#536579">Annual average (connected)</text>',L+199,H-24))
+  add(sprintf('<text x="%s" y="%s" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#6A7787">Apr 2015: quotation change</text>',W-R,H-24))
+  add("</svg>")
+  writeLines(enc2utf8(line),file.path(out,if(pct) "heavy_naphtha_share.svg" else "heavy_naphtha_gap.svg"),useBytes=TRUE)
+}
+write_trend_svg(share,TRUE)
+write_trend_svg(gap,FALSE)
 
 # 6. Build the Markdown from the same values as the plots and printed results.
 # Edit the prose here so a clean run can recreate the entire note.
