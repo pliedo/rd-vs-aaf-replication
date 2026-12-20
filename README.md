@@ -31,13 +31,15 @@ The treatment levels appear in the experiment that varies them. For example, cha
 Rscript --vanilla code/run_all.R
 ```
 
-[run_all.R](code/run_all.R) runs the same four scripts, verifies that their price matrices are identical, checks the results and generates the combined summary, volatility tables, price figures and naphtha comparison. Run it after changing shared inputs to refresh all outputs. The default destinations are `output/table` and `output/figure`.
+[run_all.R](code/run_all.R) runs the same four scripts, verifies that their price matrices are identical, checks the results and generates the combined summary, volatility tables, price figures, naphtha comparison and wholesale gasoline proxy note. Run it after changing shared inputs to refresh all outputs. The default destinations are `output/table` and `output/figure`.
 
 [GitHub Actions](https://github.com/pliedo/rd-vs-aaf-replication/actions/workflows/replicate.yml) runs the same command. Each successful run provides a 30-day download of the figures and tables, including path-specific outcomes.
 
 ## Prices
 
 We use Gulf Coast diesel, jet fuel and heavy naphtha to estimate monthly price movements. We value the HEFA naphtha coproduct at its conventional market benchmark, with support added separately. The [naphtha pricing note](misc/naphtha-pricing.md) compares naphtha with gasoline and explains how the price assumption affects experiment 2. Run `Rscript --vanilla code/naphtha_pricing.R` to reproduce the comparison.
+
+The [renewable naphtha and wholesale gasoline note](misc/naphtha-gasoline-proxy.md) evaluates an alternative to the Brent projections. It compares a fixed dollar cut with a percentage cut and explains the proposed valuation at 75% of wholesale gasoline. Run `Rscript --vanilla code/naphtha_gasoline_proxy.R` to rebuild the Markdown, tables and both figures from the included data. The four experiments retain their Brent projections.
 
 [The estimation and simulation script](code/estimate_and_simulate_prices.R) deflates 232 monthly Gulf Coast spot observations (June 2006–September 2025), removes calendar-month effects from log prices, and maps within-fuel ranks to normal scores. AR(1) and AR(2) use the same 230 response months. The diagnostic table reports AIC, BIC, the nested test of the second lag, AR root moduli and Ljung–Box tests at lags 6 and 12. The copula is the correlation of the rank-normalized, month-aligned AR(2) residuals.
 

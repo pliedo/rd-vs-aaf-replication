@@ -2,7 +2,9 @@
 
 We use U.S. Gulf Coast heavy naphtha as the commodity value of the HEFA coproduct. We assume no premium for renewable content and add any naphtha support separately.
 
-## Why a fixed gasoline discount fails
+The [wholesale gasoline proxy](naphtha-gasoline-proxy.md) evaluates a separate proposal for renewable naphtha. It estimates discounts on 2016–2021 data and tests them from 2022 onward. The comparison here tests whether the earlier 2006–2015 relationship held after 2015.
+
+## How the gasoline discount changed
 
 Gasoline and naphtha move together. The [2016](https://static.conocophillips.com/files/resources/cptai-qb-21-11-0.pdf#page=4) and [2026](https://static.conocophillips.com/files/resources/cptai-ferc-qb-tar-21270.pdf#page=30) TAPS Quality Bank filings report both Gulf Coast prices in Exhibit B. Across 232 months from June 2006 through September 2025, their correlation is **0.960 in real prices and 0.907 in monthly log changes**.
 

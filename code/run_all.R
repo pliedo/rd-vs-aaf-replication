@@ -27,7 +27,9 @@ source("code/price_figures.R", local = TRUE)
 price_figures(sim, p$illustrative_path_id, figures)
 support_summary <- report_results(samples, sim, figures, tables)
 
-# 4. Reproduce the price comparison without changing the main experiment objects.
+# 4. Reproduce the two pricing notes in separate environments. The gasoline
+# proxy is an alternative valuation and does not change the experiments.
 source("code/naphtha_pricing.R", local = new.env(parent = environment()))
+source("code/naphtha_gasoline_proxy.R", local = new.env(parent = environment()), encoding = "UTF-8")
 message("All checks passed. ", length(sim$dates), " months and ", length(sim$path_id),
         " shared paths. Figures and tables written to ", output_dir, ".")

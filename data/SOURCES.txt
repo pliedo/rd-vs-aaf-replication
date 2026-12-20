@@ -25,6 +25,30 @@ to p05, Counterfactual Baseline to p50 and Low Oil and Gas Supply
 to p95. These are the study's percentile assignments. Hold the three
 annual anchors constant within each calendar year.
 
+1b. Alternative wholesale gasoline valuation (2026-12-19)
+https://www.eia.gov/opendata/bulk/AEO2026.zip
+https://www.eia.gov/outlooks/aeo/supplement/excel/suptab_57.xlsx
+Input: data/aeo2026_wholesale_gasoline.csv
+AEO 2026 Table 57, United States, row 24, motor gasoline wholesale price
+(2025 USD per US gallon). In AEO2026.txt, select the following series:
+AEO.2026.HIGHOGS.PRCE_COMP_NA_NA_MGS_WHP_NA_Y13DLRPGLN.A
+AEO.2026.CB2026.PRCE_COMP_NA_NA_MGS_WHP_NA_Y13DLRPGLN.A
+AEO.2026.LOWOGS.PRCE_COMP_NA_NA_MGS_WHP_NA_Y13DLRPGLN.A
+Keep 2029–2048 and match by year in columns high_ogs, baseline and
+low_ogs respectively. The baseline also matches the national workbook
+at the precision of the bulk series. Do not use Table 12 retail gasoline
+for this calculation.
+
+https://www.epa.gov/system/files/documents/2026-03/420r26011.pdf#page=367
+https://www.epa.gov/system/files/documents/2026-03/420r26011.pdf#page=389
+EPA-420-R-26-011, March 2026, Tables 10.1.2.5.2-1 and 10.2.1.1-1.
+The hydrocracking cost analysis credits naphtha at $1.61 or $4.64 per
+gallon. Dividing the low valuation by the separate 2026 wholesale gasoline
+projection ($2.18 per gallon) gives 0.739. Both quotes are in 2024
+dollars. The ratio is dimensionless. The 75% share and 65% and 85%
+sensitivity cases are study assumptions. Only code/naphtha_gasoline_proxy.R
+uses them. The experiments continue to use the Brent series in section 1.
+
 2. USDA soybean oil price projection
 https://www.ers.usda.gov/media/20856/oce-2026-1.pdf#page=49
 Inputs: data/usda_soybean_oil_prices.csv
@@ -51,7 +75,8 @@ regular gasoline, ultra-low-sulfur No. 2 diesel, and kerosene-type jet fuel.
 Use the complete 232-month common sample, June 2006–September 2025. The
 published HTML tables supply all six observations absent in the linked XLS
 downloads. No imputation was applied.
-The gasoline series is used only in the comparison in code/naphtha_pricing.R.
+The historical EIA gasoline quote is used in code/naphtha_pricing.R
+and as a cross-check in code/naphtha_gasoline_proxy.R.
 
 4b. Gulf Coast naphtha, matched gasoline and Europe Brent (2026-12-17)
 https://static.conocophillips.com/files/resources/cptai-qb-21-11-0.pdf#page=4
