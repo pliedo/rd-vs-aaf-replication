@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="540" viewBox="0 0 1160 540">
+<rect width="1160" height="540" fill="#FFFFFF"/>
+<text x="84" y="37" font-size="24" font-family="Arial, sans-serif" fill="#17304A" font-weight="700">Gasoline minus heavy naphtha</text>
+<text x="84" y="62" font-size="14" font-family="Arial, sans-serif" fill="#607080">Monthly observations and annual means · 2025 US dollars per gallon</text>
+<rect x="84.0" y="104" width="519.5" height="364" fill="#EFF5FA"/>
+<text x="343.8" y="87" text-anchor="middle" fill="#526479" font-family="Arial, sans-serif" font-size="12" font-weight="600">2006–15</text>
+<rect x="603.5" y="104" width="311.7" height="364" fill="#EDF8F5"/>
+<text x="759.4" y="87" text-anchor="middle" fill="#526479" font-family="Arial, sans-serif" font-size="12" font-weight="600">2016–21</text>
+<rect x="915.2" y="104" width="103.9" height="364" fill="#FFF1EA"/>
+<text x="967.2" y="87" text-anchor="middle" fill="#526479" font-family="Arial, sans-serif" font-size="12" font-weight="600">2022–23</text>
+<rect x="1019.1" y="104" width="103.9" height="364" fill="#F3F0FA"/>
+<text x="1071.0" y="87" text-anchor="middle" fill="#526479" font-family="Arial, sans-serif" font-size="12" font-weight="600">2024–25</text>
+<line x1="84" y1="458.2" x2="1123" y2="458.2" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="463.2" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">−0.25</text>
+<line x1="84" y1="409.0" x2="1123" y2="409.0" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="414.0" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">$0.00</text>
+<line x1="84" y1="359.8" x2="1123" y2="359.8" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="364.8" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">$0.25</text>
+<line x1="84" y1="310.6" x2="1123" y2="310.6" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="315.6" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">$0.50</text>
+<line x1="84" y1="261.4" x2="1123" y2="261.4" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="266.4" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">$0.75</text>
+<line x1="84" y1="212.2" x2="1123" y2="212.2" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="217.2" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">$1.00</text>
+<line x1="84" y1="163.0" x2="1123" y2="163.0" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="168.0" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">$1.25</text>
+<line x1="84" y1="113.8" x2="1123" y2="113.8" stroke="#D9E0E7" stroke-width="1"/>
+<text x="72" y="118.8" text-anchor="end" fill="#56687A" font-size="13" font-family="Arial, sans-serif">$1.50</text>
+<polyline points="107.8,346.7 112.1,325.4 116.5,324.4 120.8,399.5 125.1,413.2 129.5,402.4 133.8,405.6 138.1,411.8 142.4,405.0 146.8,398.7 151.1,393.8 155.4,303.5 159.8,330.1 164.1,336.9 168.4,359.2 172.7,390.4 177.1,400.6 181.4,397.6 185.7,393.7 190.1,401.5 194.4,379.6 198.7,384.6 203.1,379.6 207.4,389.1 211.7,379.7 216.0,387.6 220.4,383.4 224.7,332.9 229.0,385.8 233.4,391.2 237.7,366.8 242.0,389.8 246.3,390.5 250.7,390.0 255.0,368.8 259.3,365.7 263.7,369.2 268.0,383.0 272.3,367.8 276.6,383.4 281.0,385.1 285.3,394.8 289.6,407.7 294.0,399.8 298.3,398.3 302.6,380.8 307.0,374.6 311.3,384.5 315.6,393.1 319.9,378.2 324.3,373.6 328.6,398.9 332.9,403.7 337.3,408.2 341.6,402.9 345.9,399.2 350.2,412.8 354.6,392.0 358.9,359.9 363.2,351.5 367.6,352.4 371.9,349.0 376.2,360.9 380.5,390.7 384.9,387.8 389.2,397.3 393.5,412.0 397.9,402.7 402.2,385.2 406.5,353.7 410.9,315.4 415.2,348.1 419.5,340.2 423.8,331.4 428.2,351.3 432.5,386.3 436.8,389.5 441.2,443.5 445.5,459.5 449.8,417.1 454.1,436.1 458.5,393.3 462.8,299.5 467.1,289.0 471.5,285.4 475.8,314.2 480.1,322.6 484.4,395.1 488.8,412.3 493.1,413.7 497.4,446.2 501.8,427.7 506.1,384.5 510.4,380.4 514.8,342.5 519.1,359.4 523.4,348.4 527.7,356.9 532.1,347.9 536.4,355.5 540.7,361.5 545.1,368.5 549.4,378.0 553.7,417.8 558.0,400.9 562.4,380.4 566.7,341.2 571.0,349.3 575.4,327.9 579.7,258.2 584.0,297.5 588.3,380.7 592.7,399.8 597.0,411.8 601.3,390.4 605.7,384.7 610.0,382.6 614.3,376.5 618.7,342.5 623.0,350.0 627.3,329.9 631.6,351.4 636.0,340.5 640.3,346.4 644.6,351.9 649.0,376.2 653.3,360.6 657.6,368.2 661.9,383.1 666.3,354.5 670.6,332.3 674.9,341.0 679.3,335.7 683.6,335.1 687.9,333.1 692.2,344.1 696.6,369.5 700.9,366.2 705.2,381.3 709.6,373.4 713.9,366.3 718.2,349.3 722.6,348.6 726.9,361.5 731.2,366.4 735.5,379.5 739.9,375.6 744.2,374.1 748.5,388.6 752.9,385.7 757.2,389.1 761.5,395.7 765.8,393.2 770.2,362.3 774.5,319.1 778.8,323.0 783.2,311.7 787.5,311.4 791.8,323.4 796.1,322.6 800.5,341.6 804.8,357.0 809.1,368.3 813.5,361.5 817.8,349.2 822.1,353.4 826.5,380.0 830.8,383.7 835.1,383.7 839.4,379.4 843.8,370.4 848.1,366.8 852.4,376.6 856.8,381.5 861.1,381.0 865.4,382.3 869.7,373.0 874.1,330.5 878.4,310.8 882.7,306.3 887.1,314.1 891.4,317.9 895.7,311.2 900.0,327.7 904.4,331.3 908.7,350.3 913.0,344.9 917.4,334.0 921.7,329.3 926.0,302.6 930.4,254.1 934.7,128.8 939.0,122.3 943.3,209.8 947.7,267.4 952.0,247.0 956.3,224.9 960.7,267.9 965.0,294.5 969.3,306.4 973.6,288.4 978.0,262.8 982.3,263.0 986.6,287.2 991.0,284.6 995.3,225.9 999.6,166.3 1003.9,209.5 1008.3,298.5 1012.6,328.0 1016.9,332.9 1021.3,329.7 1025.6,327.0 1029.9,289.2 1034.3,285.9 1038.6,306.7 1042.9,333.0 1047.2,351.8 1051.6,336.7 1055.9,356.1 1060.2,372.8 1064.6,358.4 1068.9,355.2 1073.2,366.0 1077.5,371.9 1081.9,353.2 1086.2,337.7 1090.5,310.6 1094.9,308.9 1099.2,310.0 1103.5,305.1 1107.8,317.5" fill="none" stroke="#E5A47E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+<polyline points="110.0,373.9 161.9,376.8 213.9,380.2 265.8,383.0 317.8,391.4 369.7,380.5 421.7,375.6 473.6,368.7 525.6,367.6 577.5,363.0 629.5,357.8 681.4,353.7 733.4,371.5 785.3,344.1 837.3,372.3 889.2,333.4 941.2,248.5 993.1,271.1 1045.1,333.6 1097.0,331.2" fill="none" stroke="#163C5F" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="110.0" cy="373.9" r="3" fill="#163C5F"/>
+<circle cx="161.9" cy="376.8" r="3" fill="#163C5F"/>
+<circle cx="213.9" cy="380.2" r="3" fill="#163C5F"/>
+<circle cx="265.8" cy="383.0" r="3" fill="#163C5F"/>
+<circle cx="317.8" cy="391.4" r="3" fill="#163C5F"/>
+<circle cx="369.7" cy="380.5" r="3" fill="#163C5F"/>
+<circle cx="421.7" cy="375.6" r="3" fill="#163C5F"/>
+<circle cx="473.6" cy="368.7" r="3" fill="#163C5F"/>
+<circle cx="525.6" cy="367.6" r="3" fill="#163C5F"/>
+<circle cx="577.5" cy="363.0" r="3" fill="#163C5F"/>
+<circle cx="629.5" cy="357.8" r="3" fill="#163C5F"/>
+<circle cx="681.4" cy="353.7" r="3" fill="#163C5F"/>
+<circle cx="733.4" cy="371.5" r="3" fill="#163C5F"/>
+<circle cx="785.3" cy="344.1" r="3" fill="#163C5F"/>
+<circle cx="837.3" cy="372.3" r="3" fill="#163C5F"/>
+<circle cx="889.2" cy="333.4" r="3" fill="#163C5F"/>
+<circle cx="941.2" cy="248.5" r="3" fill="#163C5F"/>
+<circle cx="993.1" cy="271.1" r="3" fill="#163C5F"/>
+<circle cx="1045.1" cy="333.6" r="3" fill="#163C5F"/>
+<circle cx="1097.0" cy="331.2" r="3" fill="#163C5F"/>
+<line x1="564.5375" y1="104" x2="564.5375" y2="468" stroke="#64748B" stroke-dasharray="5,4" stroke-width="1.2"/>
+<text x="110.0" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2006</text>
+<text x="213.9" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2008</text>
+<text x="317.8" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2010</text>
+<text x="421.7" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2012</text>
+<text x="525.6" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2014</text>
+<text x="629.5" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2016</text>
+<text x="733.4" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2018</text>
+<text x="837.3" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2020</text>
+<text x="941.2" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2022</text>
+<text x="1045.1" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2024</text>
+<text x="1097.0" y="497" text-anchor="middle" fill="#536579" font-size="13" font-family="Arial, sans-serif">2025</text>
+<circle cx="939.0" cy="122.3" r="5" fill="#C95C45" stroke="white" stroke-width="1.6"/>
+<text x="924.0" y="109.3" text-anchor="end" fill="#9F3D2E" font-family="Arial, sans-serif" font-size="13" font-weight="700">Jun 2022: $1.46</text>
+<line x1="84" y1="511" x2="124" y2="511" stroke="#E5A47E" stroke-width="2.3"/>
+<text x="131" y="516" font-family="Arial, sans-serif" font-size="13" fill="#536579">Monthly</text>
+<line x1="229" y1="511" x2="276" y2="511" stroke="#163C5F" stroke-width="4"/>
+<text x="283" y="516" font-family="Arial, sans-serif" font-size="13" fill="#536579">Annual average (connected)</text>
+<text x="1123" y="516" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#6A7787">Apr 2015: quotation change</text>
+</svg>
