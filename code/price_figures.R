@@ -1,8 +1,8 @@
 # Descriptive and simulated prices, all in 2025 USD per US gallon.
 price_figures <- function(sim, illustrative_id, figure_dir) {
   fuels <- names(sim$prices)
-  labels <- c(naphtha = "Naphtha", diesel = "Diesel", jet = "Jet fuel")
-  colors <- c(naphtha = "#176693", diesel = "#B0531D", jet = "#247554")
+  labels <- c(gasoline = "Gasoline", naphtha = "Naphtha", diesel = "Diesel", jet = "Jet fuel")
+  colors <- c(gasoline = "#176693", naphtha = "#176693", diesel = "#B0531D", jet = "#247554")
   panel <- function(dates, values, title, ylab = "2025 USD/gal") {
     plot(dates, rep(NA_real_, length(dates)), type = "n", ylim = range(values),
          xlab = "", ylab = ylab, main = title, las = 1, bty = "l")
@@ -12,9 +12,10 @@ price_figures <- function(sim, illustrative_id, figure_dir) {
   tryCatch({
     par(mar = c(3.6, 5, 3.3, 1), mgp = c(3.1, 0.7, 0), las = 1)
     h <- sim$history
-    panel(h$month, as.matrix(h[fuels]), "U.S. Gulf Coast monthly spot prices")
-    for (f in fuels) lines(h$month, h[[f]], col = colors[f], lwd = 1.6)
-    legend("topright", legend = labels[fuels], col = colors[fuels], lty = 1, lwd = 2,
+    historical <- setdiff(names(h), "month")
+    panel(h$month, as.matrix(h[historical]), "U.S. Gulf Coast monthly spot prices")
+    for (f in historical) lines(h$month, h[[f]], col = colors[f], lwd = 1.6)
+    legend("topright", legend = labels[historical], col = colors[historical], lty = 1, lwd = 2,
            horiz = TRUE, bty = "n")
   }, finally = dev.off())
 
@@ -30,7 +31,7 @@ price_figures <- function(sim, illustrative_id, figure_dir) {
       a <- sim$anchors[[f]]
       price <- sim$prices[[f]]
       dates <- sim$dates
-      label <- if (f == "naphtha") "Naphtha (wholesale gasoline share)" else labels[[f]]
+      label <- if (f == "naphtha") "Renewable naphtha (75% of wholesale gasoline)" else labels[[f]]
       panel(dates, range(price, a$low, a$high), label)
       if (all_paths) {
         matlines(as.numeric(dates), price, lty = 1, lwd = 0.5,

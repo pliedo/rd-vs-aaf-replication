@@ -3,16 +3,15 @@ assert_close <- function(actual, expected, tolerance = 1e-8) {
             all(abs(actual - expected) <= tolerance))
 }
 
-# Check observed naphtha, all three wholesale anchors and the revenue term.
+# Verify the observed EIA series, monthly valuation, annual anchors and revenue.
 check_naphtha <- function(sim, quantities, margins, feed_cost, p) {
   stopifnot(identical(names(sim$prices), c("diesel", "jet", "naphtha")))
   raw <- read.csv("data/historical_fuel_and_cpi.csv")
   i <- match(sim$history$month, as.Date(raw$month))
-  assert_close(sim$history$naphtha,
-               raw$naphtha_nominal_usd_per_gal[i] * p$cpi_u_2025 / raw$cpi_u_nsa[i])
-  # First and last matched Y values in the two Quality Bank exhibits.
-  assert_close(42 * raw$naphtha_nominal_usd_per_gal[i[c(1, 115, 116, 232)]],
-               c(82.2231, 47.7475, 40.1250, 68.4212))
+  assert_close(sim$history$gasoline,
+               raw$gasoline_nominal_usd_per_gal[i] * p$cpi_u_2025 / raw$cpi_u_nsa[i])
+  stopifnot(identical(sim$prices$naphtha, .75 * sim$gasoline),
+            identical(colnames(copula), c("diesel", "jet", "gasoline")))
   wholesale <- read.csv("data/aeo2026_fuel_anchors.csv")
   stopifnot(p$naphtha_gasoline_share == .75)
   for (fuel in c("diesel", "jet", "naphtha")) {
@@ -40,7 +39,7 @@ check_naphtha <- function(sim, quantities, margins, feed_cost, p) {
 check_price_generator <- function() {
   assert_close(price_quantile(c(0, .05, .5, .95, 1), 2, 3, 6),
                c(2 * (2 / 3)^(1/9), 2, 3, 6, 6 * 2^(1/9)))
-  fuels <- c("diesel", "jet", "naphtha")
+  fuels <- c("diesel", "jet", "gasoline")
   p <- list(months = 3, burn_in = 4, independent_paths = 1, total_paths = 2, r_seed = 19)
   fits <- setNames(rep(list(list(phi = c(.6, -.2), shock_sd = .7)), 3), fuels)
   a <- setNames(rep(list(data.frame(low = rep(2, 3), median = 3, high = 6)), 3), fuels)

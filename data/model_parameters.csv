@@ -20,4 +20,4 @@ illustrative_path_id,700,one-based index,Path shown with the annual anchors in t
 cpi_u_2025,321.943,index 1982-84=100,Base CPI for converting historical spot prices to 2025 dollars.
 soybean_oil_lb_per_us_gal,7.66,lb/US gal for capital scaling,Converts soybean oil intake from gallons to pounds in experiment 3.
 rd_support,0,2025 USD per RD gal,Fixed RD support in experiments 2 to 4. Experiment 1 solves for common RD and AAF support.
-naphtha_gasoline_share,0.75,fraction,Annual renewable naphtha anchors as a share of AEO wholesale gasoline in every supply case.
+naphtha_gasoline_share,0.75,fraction,Renewable naphtha price as a share of simulated wholesale gasoline in every month and path.

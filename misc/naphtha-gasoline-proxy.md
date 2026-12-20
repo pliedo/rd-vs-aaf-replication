@@ -6,7 +6,7 @@ When a refinery converts oils and fats into renewable diesel and jet fuel using 
 
 Like [conventional heavy naphtha](https://www.eia.gov/analysis/octanestudy/pdf/octane_study.pdf), renewable naphtha can be used to make gasoline. How much can go directly into the blend depends in part on the minimum octane rating the finished fuel must meet. HEFA naphtha consists mostly of paraffins and has [low octane](https://www.nrel.gov/docs/fy23osti/83755.pdf#page=5). Using more of it may require adding higher-octane ingredients or processing it further. That gives buyers a reason to pay less for it than for finished gasoline.
 
-We use **75% of the wholesale gasoline price** to set the annual value of renewable naphtha. This lets us use the same three oil and gas supply cases from the U.S. Energy Information Administration’s (EIA) *Annual Energy Outlook 2026* (AEO) for gasoline, diesel and jet fuel. To estimate monthly price movements, we use conventional heavy naphtha, for which a long public price history is available. We draw on the U.S. Environmental Protection Agency’s (EPA) analysis of renewable naphtha to choose the discount.
+We use **75% of the wholesale gasoline price** to value renewable naphtha in each simulated month. This lets us use the same three oil and gas supply cases from the U.S. Energy Information Administration’s (EIA) *Annual Energy Outlook 2026* (AEO) for gasoline, diesel and jet fuel. We use the long public price history of conventional heavy naphtha to examine how closely a refinery intermediate tracks gasoline. We draw on the U.S. Environmental Protection Agency’s (EPA) analysis of renewable naphtha to choose the discount.
 
 ## How did naphtha prices move relative to gasoline?
 
@@ -83,7 +83,7 @@ EPA separately projects [2026 wholesale gasoline at $2.18/gal](https://www.epa.g
 P_{RN,t} = 0.75 P^{\mathrm{wholesale}}_{G,t}
 ```
 
-For each year and supply case, we apply this share to the wholesale gasoline price in [AEO 2026 Table 57, row 24](https://www.eia.gov/outlooks/aeo/supplement/excel/suptab_57.xlsx). The table shows 2029–2048 averages in 2025 dollars per US gallon. The formula applies to the annual projections. The model uses historical heavy naphtha prices to estimate how prices fluctuate from month to month.
+We simulate monthly gasoline prices using the three annual wholesale projections in [AEO 2026 Table 57, row 24](https://www.eia.gov/outlooks/aeo/supplement/excel/suptab_57.xlsx). The table shows 2029–2048 averages in 2025 dollars per US gallon. On each price path we multiply the monthly gasoline price by 0.75. The [robustness check](../misc/naphtha-pricing.md) examines how the results change when monthly fluctuations follow heavy naphtha prices instead.
 
 | Supply case | Wholesale gasoline | Implied renewable naphtha |
 |:---|---:|---:|

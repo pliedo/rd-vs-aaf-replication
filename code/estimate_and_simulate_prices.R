@@ -6,9 +6,8 @@
 parameters <- read.csv("data/model_parameters.csv")
 stopifnot(!anyDuplicated(parameters$parameter), is.numeric(parameters$value))
 p <- as.list(setNames(parameters$value, parameters$parameter))
-# Put the coproduct last in the Cholesky factorization. Comparisons of
-# coproduct prices then preserve every simulated diesel and jet price.
-fuels <- c("diesel", "jet", "naphtha")
+# Putting gasoline last holds diesel and jet paths fixed in the heavy naphtha test.
+fuels <- c("diesel", "jet", "gasoline")
 history <- read.csv("data/historical_fuel_and_cpi.csv")
 history$month <- as.Date(history$month)
 history <- history[order(history$month), ]
@@ -99,7 +98,7 @@ copula <- cor(innovation_scores)
 # 4. Use AEO Table 57 wholesale diesel and jet; renewable naphtha is
 # valued at 75% of wholesale gasoline in each annual supply case.
 # The separate end-user sensitivity changes diesel and jet only.
-# The historical dynamics above remain unchanged.
+
 dates <- seq(as.Date(sprintf("%04d-01-01", as.integer(p$start_year))),
              by = "month", length.out = p$months)
 years <- as.integer(format(dates, "%Y"))
@@ -114,12 +113,10 @@ if (price_basis == "end_user") {
                   subset(end_user, fuel %in% c("diesel", "jet")))
 }
 annual_anchors <- function(fuel, annual, years) {
-  benchmark <- if (fuel == "naphtha") "gasoline" else fuel
-  rows <- annual[annual$fuel == benchmark, ]
+  rows <- annual[annual$fuel == fuel, ]
   a <- rows[match(years, rows$year),
             c("p05_2025_usd_per_gal", "p50_2025_usd_per_gal", "p95_2025_usd_per_gal")]
   names(a) <- c("low", "median", "high")
-  if (fuel == "naphtha") a <- a * p$naphtha_gasoline_share
   stopifnot(all(is.finite(as.matrix(a))), all(a$low > 0),
             all(a$low < a$median), all(a$median < a$high))
   a
@@ -177,8 +174,15 @@ simulate_prices <- function(fits, copula, anchors, p) {
 # 7. Each matrix has months in rows and paths in columns. For example,
 # sim$prices$jet[, 700] is the full jet price series for the illustrative path.
 prices <- simulate_prices(fits, copula, anchors, p)
-sim <- list(dates = dates, path_id = seq_len(p$total_paths), prices = prices,
-            anchors = anchors, history = history, seed = p$r_seed)
+# Keep the three fitted markets separate from the three refinery products.
+# Naphtha is a fixed share of the realized gasoline price in every month.
+products <- prices[c("diesel", "jet")]
+products$naphtha <- p$naphtha_gasoline_share * prices$gasoline
+product_anchors <- anchors[c("diesel", "jet")]
+product_anchors$naphtha <- p$naphtha_gasoline_share * anchors$gasoline
+sim <- list(dates = dates, path_id = seq_len(p$total_paths), prices = products,
+            anchors = product_anchors, history = history, seed = p$r_seed,
+            gasoline = prices$gasoline)
 
 # Standalone estimation can export prices. When an experiment sources this
 # script, its optional command-line argument is the output directory instead.

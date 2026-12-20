@@ -16,9 +16,9 @@ The standalone wholesale gasoline CSV is an independent cross-check.
 The prices are already expressed in 2025 dollars. Do not deflate again.
 Assign High Oil and Gas Supply to p05, Counterfactual Baseline to p50,
 and Low Oil and Gas Supply to p95. These are study percentile assignments.
-Use wholesale diesel and jet directly and multiply each gasoline anchor
-by 0.75 for renewable naphtha; hold annual anchors constant within years.
-The historical AR and copula continue to use Gulf Coast heavy naphtha.
+Hold annual anchors constant within years. Fit the AR and copula to
+Gulf Coast diesel, jet and gasoline. Multiply each simulated gasoline
+price by 0.75 to obtain the monthly renewable naphtha price.
 
 1b. End-user price sensitivity
 https://www.eia.gov/outlooks/aeo/excel/aeotab12.xlsx
@@ -70,8 +70,8 @@ regular gasoline, ultra-low-sulfur No. 2 diesel, and kerosene-type jet fuel.
 Use the complete 232-month common sample, June 2006–September 2025. The
 published HTML tables supply all six observations absent in the linked XLS
 downloads. No imputation was applied.
-The historical EIA gasoline quote is used in code/naphtha_pricing.R
-and as a cross-check in code/naphtha_gasoline_proxy.R.
+All three EIA series enter the main estimation. The gasoline series
+also provides a cross-check in code/naphtha_gasoline_proxy.R.
 
 4b. Gulf Coast naphtha, matched gasoline and Europe Brent (2026-12-17)
 https://static.conocophillips.com/files/resources/cptai-qb-21-11-0.pdf#page=4
@@ -95,10 +95,9 @@ Divide Y and X1 by 42 to obtain naphtha_nominal_usd_per_gal and
 qb_gasoline_nominal_usd_per_gal. Divide EIA's monthly Europe Brent
 Spot Price FOB (RBRTE) by 42 to obtain brent_nominal_usd_per_gal.
 Store all three conversions to ten decimals. Match by calendar month,
-without filling any values. Only naphtha enters the main historical
-fit from these three columns. The other two series are benchmarks for
-comparison. Heavy naphtha supplies the historical dynamics, not the future price level.
-The renewable commodity anchor is 75% of wholesale gasoline; support is separate.
+without filling any values. These series inform the historical comparison.
+For the robustness check only, fit monthly dynamics to heavy naphtha
+and use 75% of the three wholesale gasoline anchors. Support is separate.
 
 5. BLS historical CPI-U
 https://download.bls.gov/pub/time.series/cu/cu.data.1.AllItems

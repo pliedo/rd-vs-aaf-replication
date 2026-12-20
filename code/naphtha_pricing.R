@@ -1,6 +1,6 @@
 # Reproduce misc/naphtha-pricing.md from the repository root.
 # Rscript --vanilla code/naphtha_pricing.R
-# The three main prices, including naphtha, are fitted by the shared script.
+# This script builds both specifications directly from the input data.
 message("Gulf Coast naphtha price comparison")
 source("code/estimate_and_simulate_prices.R", local = TRUE)
 source("code/load_hysys.R", local = TRUE)
@@ -11,7 +11,10 @@ h <- read.csv("data/historical_fuel_and_cpi.csv")
 h <- h[order(h$month), ]
 stopifnot(identical(as.Date(h$month), history$month))
 deflator <- p$cpi_u_2025 / h$cpi_u_nsa
-n <- history$naphtha
+n <- h$naphtha_nominal_usd_per_gal * deflator
+stopifnot(length(n) == nrow(history), all(is.finite(n)), all(n > 0),
+          all(abs(h$naphtha_nominal_usd_per_gal[c(1, 115, 116, 232)] * 42 -
+                  c(82.2231, 47.7475, 40.1250, 68.4212)) < 1e-8))
 g <- h$qb_gasoline_nominal_usd_per_gal * deflator
 eia_gas <- h$gasoline_nominal_usd_per_gal * deflator
 brent <- h$brent_nominal_usd_per_gal * deflator
@@ -64,25 +67,46 @@ annual_gap <- tapply(n - brent, year, mean)
 extremes <- range(annual_gap[table(year) == 12L])
 cat("Range of complete calendar-year naphtha minus Brent averages (USD/gal):", extremes, "\n")
 
-# 3. Vary the renewable naphtha anchor share with identical latent shocks.
-# Diesel and jet prices are fixed path by path; support is added separately.
-gas <- annual_anchors("gasoline", annual, years)
-share_cases <- sort(unique(c(.65, p$naphtha_gasoline_share, .85)))
-compare <- function(share) {
-  a <- anchors
-  a$naphtha <- gas * share
-  paths <- simulate_prices(fits, copula, a, p)
-  stopifnot(identical(paths[c("diesel", "jet")], sim$prices[c("diesel", "jet")]))
-  sim$prices <- paths
+# 3. Match the annual valuation and random draws, varying only the history
+# used for the third series. Diesel and jet come first in the Cholesky factor.
+stopifnot(price_basis == "wholesale")
+shared <- c("diesel", "jet")
+heavy_fit <- fit_price(n, history$month, "naphtha")
+heavy_scores <- cbind(innovation_scores[, shared], naphtha = normal_scores(heavy_fit$residual))
+heavy_cor <- cor(heavy_scores)
+alternative <- simulate_prices(c(fits[shared], list(naphtha = heavy_fit)), heavy_cor, sim$anchors, p)
+stopifnot(identical(alternative[shared], sim$prices[shared]),
+          identical(sim$prices$naphtha, sim$gasoline * p$naphtha_gasoline_share))
+
+# Recompute margins and optimize each path without reading any saved results.
+evaluate <- function(price, share = p$naphtha_gasoline_share) {
+  sim$prices$naphtha <- price
   source("code/refinery.R", local = TRUE)
-  do.call(rbind, lapply(c(0, 1, 2), function(rate) {
-    result <- solve_support(model, rd_rate = p$rd_support, naphtha_rate = rate)
-    data.frame(share = share, support = rate, price = mean(paths$naphtha),
-               premium = mean(result$rate - p$rd_support),
-               switching_pct = 100 * mean(result$away_from_fixed_share))
-  }))
+  parity <- lapply(0:2, function(rate)
+    solve_support(model, rd_rate = p$rd_support, naphtha_rate = rate))
+  premiums <- sapply(parity, function(z) z$rate - p$rd_support)
+  summary <- data.frame(share = share, support = 0:2, price = mean(price),
+                        premium = colMeans(premiums),
+                        switching_pct = sapply(parity, function(z) 100 * mean(z$away_from_fixed_share)))
+  if (share != p$naphtha_gasoline_share) return(list(summary = summary))
+
+  # At the central valuation also compare operating costs, capital and timing.
+  annual_kg <- p$annual_feed_mass_throughput
+  if (is.na(annual_kg))
+    annual_kg <- p$capex_reference_volume_capacity * p$soybean_oil_lb_per_us_gal * 0.45359237
+  target <- p$incremental_capex / (annual_kg / p$feed_basis / 12 * sum(discount))
+  paths <- cbind(pmax(0, -colSums(model$specialized * discount) / sum(discount) / q_rd$rd),
+                 solve_support(model, objective = "break_even")$rate, premiums,
+                 solve_support(model, rd_rate = p$rd_support, target = target)$rate - p$rd_support,
+                 solve_support(model, rd_rate = p$rd_support, paid = month > 48)$rate)
+  list(summary = summary, paths = paths)
 }
-comparison <- do.call(rbind, lapply(share_cases, compare))
+main <- evaluate(sim$prices$naphtha)
+heavy <- evaluate(alternative$naphtha)
+share_cases <- c(.65, p$naphtha_gasoline_share, .85)
+comparison <- do.call(rbind, lapply(share_cases, function(sh) {
+  if (sh == p$naphtha_gasoline_share) main$summary else evaluate(sim$gasoline * sh, sh)$summary
+}))
 print(comparison)
 write.csv(comparison, file.path(tables, "naphtha_share_sensitivity.csv"), row.names = FALSE)
 
@@ -132,17 +156,45 @@ rows <- vapply(share_cases, function(sh) {
   sprintf("| %.0f%% | %.3f | %.3f | %.3f | %.1f%% |", 100*sh,
           d$premium[1], d$premium[2], d$premium[3], d$switching_pct[3])
 }, character(1))
+root <- if (length(args)) "https://github.com/pliedo/rd-vs-aaf-replication/blob/main" else ".."
+stat_row <- function(label, fit, correlations) {
+  sprintf("| %s | %.3f | %.3f | %.3f | %.3f | %.3f |", label, fit$phi[1], fit$phi[2],
+          fit$shock_sd, correlations[1], correlations[2])
+}
+outcomes <- c("Break-even, RD specialist", "Break-even, joint plant",
+              "Parity, no naphtha payment", "Parity, $1 per naphtha gallon",
+              "Parity, $2 per naphtha gallon",
+              sprintf("Parity, $%g million investment", p$incremental_capex / 1e6),
+              "Parity, four-year delay")
+diff_cents <- 100 * colMeans(abs(main$paths - heavy$paths))
+outcome_rows <- sprintf("| %s | %.4f | %.4f | %s |", outcomes, colMeans(main$paths),
+                        colMeans(heavy$paths), ifelse(diff_cents < .001, "<0.001", sprintf("%.3f", diff_cents)))
 writeLines(c(
-  "# Historical naphtha benchmarks and model sensitivity", "",
-  "The [wholesale gasoline proxy note](naphtha-gasoline-proxy.md) explains the product, historical movements, EPA valuation and the 75% benchmark used in the main experiments. This companion note examines the stability of conventional heavy naphtha prices and tests the impact of alternative anchor shares.", "",
-  "## Historical benchmark stability", "",
-  sprintf("Across the matched monthly sample, the heavy naphtha share of gasoline averaged %.1f%%. The average discount increased from %.1f%% through 2015 to %.1f%% thereafter (%.1f percentage points, HAC 95%% interval %.1f to %.1f). The April 2015 change to a barge assessment complicates inference.", 100*mean(n/g), early_stats["mean_discount_pct"], late_stats["mean_discount_pct"], ci[1], ci[2], ci[3]), "",
-  paste0("![Annual differences relative to gasoline and Brent](", figure_link, ")"), "",
-  sprintf("In 2016–September 2025, same-month Brent tracked conventional heavy naphtha with MAE $%.3f/gal. The earlier percentage and fixed-dollar gasoline discounts gave $%.3f and $%.3f. These are contemporaneous comparisons, not forecasts of renewable naphtha. Brent is a crude oil benchmark and is not an experiment anchor.", score(brent)["mae"], score(g*mean((n/g)[early]))["mae"], score(g+mean((n-g)[early]))["mae"]), "",
-  "## Sensitivity of experiment 2 to the renewable naphtha valuation", "",
-  "Each row retains the same monthly naphtha AR(2) dynamics, copula, wholesale diesel and jet prices, engineering grid and 1,000 common shock paths. Only the three annual naphtha anchors change proportionally with the gasoline share. The table reports mean AAF premiums in 2025 USD/gal and the share of months away from the fixed joint setting at $2/gal naphtha support.", "",
-  "| Gasoline share | No naphtha support | $1/gal | $2/gal | Switching at $2/gal |",
+  "# How much does the naphtha price assumption matter?", "",
+  paste0("The [pricing note](", root, "/misc/naphtha-gasoline-proxy.md) explains why we value renewable naphtha at 75% of wholesale gasoline. ",
+         "Here we ask two questions. Does the choice of historical price series affect our results? What happens if the refinery receives a different share of gasoline’s value?"), "",
+  "## Which monthly price movements should we use?", "",
+  "We use EIA Gulf Coast gasoline, diesel and jet fuel spot prices. This keeps the region and data source consistent and lets us apply the 25% discount to the simulated gasoline price each month. Neither gasoline nor conventional heavy naphtha measures a sale of renewable naphtha.", "",
+  sprintf("For comparison, we use Platts Gulf Coast heavy naphtha assessments published in the Trans Alaska Pipeline System Quality Bank filings. We match all %d months from June 2006 through September 2025, adjust for inflation and remove calendar-month effects. Two lags leave %d common observations for fitting the regressions and measuring how their unexpected price movements coincide.", nrow(history), nrow(heavy_scores)), "",
+  "| History for the third price | First lag | Second lag | Shock scale | Correlation with diesel shocks | Correlation with jet shocks |",
+  "|:---|---:|---:|---:|---:|---:|",
+  stat_row("EIA gasoline", fits$gasoline, copula[shared, "gasoline"]),
+  stat_row("Platts heavy naphtha", heavy_fit, heavy_cor[shared, "naphtha"]), "",
+  "The first two columns give the AR(2) coefficients on normalized price scores. The shock scale gives the simulation a long-run score variance of one. The last two columns are Gaussian copula correlations based on ranked residuals. Gasoline has a larger shock scale, but both series move similarly with diesel and jet shocks.", "",
+  "## Does that difference change the support needed?", "",
+  sprintf("Both simulations use 75%% of the same three annual AEO wholesale gasoline projections as naphtha benchmarks. In the alternative, monthly fluctuations around those benchmarks follow heavy naphtha. We use the same random draws, verify identical diesel and jet prices in every month of all %s paths, and let the joint plant choose its best setting each month.", format(p$total_paths, big.mark = ",")), "",
+  "The two middle columns report mean support in 2025 dollars per eligible gallon. Break-even covers operating costs. Parity measures how much more support a gallon of alternative aviation fuel (AAF) needs than a gallon of renewable diesel (RD) for the plants to earn the same discounted margin, with the indicated investment or payment schedule. The last column averages absolute differences across matched paths so that increases and decreases cannot offset each other.", "",
+  "| Outcome | Gasoline | Heavy naphtha | Mean absolute difference (¢/gal) |",
+  "|:---|---:|---:|---:|", outcome_rows, "",
+  sprintf("The largest difference occurs with $2 per gallon of naphtha support. The joint plant moves away from 400°F in %.2f%% of months with gasoline and %.2f%% with heavy naphtha. The difference in mean AAF premiums is %.3f cents per gallon.", main$summary$switching_pct[3], heavy$summary$switching_pct[3], 100*abs(main$summary$premium[3] - heavy$summary$premium[3])), "",
+  "## What if the discount is different?", "",
+  "Here we keep the gasoline paths fixed and change the share the refinery earns before support. The three payment columns give the mean AAF parity premium in 2025 dollars per gallon. A negative premium means the joint plant could give up revenue on each jet gallon and still match the specialist.", "",
+  "| Gasoline share | No naphtha support | $1/gal | $2/gal | Months away from 400°F at $2/gal |",
   "| ---: | ---: | ---: | ---: | ---: |", rows, "",
-  "At the fixed 400°F setting both refineries yield the same quantity of naphtha. Its value cancels in their margin difference there; it affects relative support when the joint refinery changes setting and affects absolute operating break-even even without switching.", "",
-  "Run `Rscript --vanilla code/naphtha_pricing.R` to regenerate this note and table. See [source definitions](../data/SOURCES.txt)."
+  "At 400°F both plants sell the same amount of naphtha. Its price cancels when we compare margins. With $2 of support, the joint plant often shifts to a setting that produces more naphtha. The assumed value per gallon then matters considerably more than which historical series we use.", "",
+  "## How stable is the historical discount?", "",
+  sprintf("Using matched Platts assessments for both products, heavy naphtha averaged %.1f%% of gasoline. The average discount rose from %.1f%% through 2015 to %.1f%% thereafter. The difference was %.1f percentage points (95%% interval %.1f to %.1f, allowing for serial correlation over 12 months). The switch to a barge quotation in April 2015 complicates interpretation.", 100*mean(n/g), early_stats["mean_discount_pct"], late_stats["mean_discount_pct"], ci[1], ci[2], ci[3]), "",
+  paste0("![Annual differences relative to gasoline and Brent](", figure_link, ")"), "",
+  sprintf("In 2016–September 2025, the mean absolute gap between heavy naphtha and same-month Brent was $%.3f/gal. Applying the percentage or dollar discounts estimated through 2015 to observed gasoline prices gave errors of $%.3f and $%.3f. These comparisons describe conventional heavy naphtha. The experiments use AEO wholesale gasoline for renewable naphtha.", score(brent)["mae"], score(g*mean((n/g)[early]))["mae"], score(g+mean((n-g)[early]))["mae"]), "",
+  paste0("Run [the R script](", root, "/code/naphtha_pricing.R) from the repository root with `Rscript --vanilla code/naphtha_pricing.R`. It uses the [source data](", root, "/data/SOURCES.txt) and shared price and refinery functions directly. No experiment outputs are required.")
 ), file.path(note_dir, "naphtha-pricing.md"), useBytes = TRUE)

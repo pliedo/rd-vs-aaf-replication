@@ -37,15 +37,15 @@ Rscript --vanilla code/run_all.R
 
 ## Prices
 
-We use Gulf Coast diesel, jet fuel and heavy naphtha to estimate monthly price movements. We anchor diesel and jet fuel to AEO 2026 wholesale prices and renewable naphtha to 75% of wholesale gasoline in each of the same three supply cases. The wholesale basis is closer to the refinery's commodity revenue than retail or transportation end-user prices; distribution margins and taxes are not refinery revenue. Renewable fuel support is modeled separately.
+We estimate monthly price movements from EIA Gulf Coast diesel, jet fuel and gasoline spot prices. All three use AEO 2026 wholesale projections. In each month of each path, renewable naphtha earns 75% of the simulated gasoline price before support. The wholesale basis is closer to the refinery's commodity revenue than retail or transportation end-user prices; distribution margins and taxes are not refinery revenue. Renewable fuel support is modeled separately.
 
-The [renewable naphtha and wholesale gasoline note](misc/naphtha-gasoline-proxy.md) explains the coproduct, the historical price relationship and EPA’s valuation. The [naphtha pricing note](misc/naphtha-pricing.md) tests the 65%, 75% and 85% anchor shares while holding the diesel and jet paths fixed. Run `Rscript --vanilla code/naphtha_gasoline_proxy.R` and `Rscript --vanilla code/naphtha_pricing.R` to reproduce the notes and their figures and tables.
+The [renewable naphtha and wholesale gasoline note](misc/naphtha-gasoline-proxy.md) explains the coproduct, the historical price relationship and EPA’s valuation. The [naphtha robustness note](misc/naphtha-pricing.md) compares gasoline and heavy naphtha dynamics and tests gasoline shares of 65%, 75% and 85% with the same diesel and jet paths. Run `Rscript --vanilla code/naphtha_gasoline_proxy.R` and `Rscript --vanilla code/naphtha_pricing.R` to reproduce the notes and their figures and tables.
 
 [The estimation and simulation script](code/estimate_and_simulate_prices.R) deflates 232 monthly Gulf Coast spot observations (June 2006–September 2025), removes calendar-month effects from log prices, and maps within-fuel ranks to normal scores. AR(1) and AR(2) use the same 230 response months. The diagnostic table reports AIC, BIC, the nested test of the second lag, AR root moduli and Ljung–Box tests at lags 6 and 12. The copula is the correlation of the rank-normalized, month-aligned AR(2) residuals.
 
-The simulation uses centered AR(2) scores with unit stationary variance. The Cholesky ordering puts diesel and jet fuel first so that both price matrices stay identical when the coproduct benchmark changes. Starting with two zero lags, it discards 400 months and retains January 2029–December 2048. The 500 joint shock histories and their sign reversals give 1,000 paths. Interpolation in log prices maps the 5th, 50th and 95th percentiles to three annual price anchors. The anchors come from AEO 2026 Table 57 (High Oil and Gas Supply, Counterfactual Baseline, Low Oil and Gas Supply, assigned to the 5th, 50th and 95th percentiles). Each naphtha anchor equals 0.75 times the corresponding wholesale gasoline price; the simulated monthly fluctuations still use heavy naphtha dynamics. The adjacent slopes extend to probabilities zero and one.
+The simulation uses centered AR(2) scores with unit stationary variance. The Cholesky ordering puts diesel and jet fuel first so that both price matrices stay identical when the coproduct benchmark changes. Starting with two zero lags, it discards 400 months and retains January 2029–December 2048. The 500 joint shock histories and their sign reversals give 1,000 paths. Interpolation in log prices maps the 5th, 50th and 95th percentiles to three annual price anchors. The anchors come from AEO 2026 Table 57 (High Oil and Gas Supply, Counterfactual Baseline, Low Oil and Gas Supply, assigned to the 5th, 50th and 95th percentiles). The adjacent slopes extend to probabilities zero and one.
 
-To export the simulated prices separately, run `Rscript --vanilla code/estimate_and_simulate_prices.R prices.rds`. The RDS contains three month-by-path price matrices, dates, monthly anchors, path IDs, historical prices and the seed.
+To export the simulated prices separately, run `Rscript --vanilla code/estimate_and_simulate_prices.R prices.rds`. The RDS contains the three product price matrices, the underlying gasoline matrix, dates, monthly anchors, path IDs, historical prices and the seed.
 
 [Historical prices](output/figure/historical_prices.png) · [Path 700 and its price anchors](output/figure/illustrative_price_path.png) · [All price paths](output/figure/all_price_paths.png)
 
@@ -53,7 +53,7 @@ To export the simulated prices separately, run `Rscript --vanilla code/estimate_
 
 ## End-user price sensitivity
 
-Run the same four experiments using the transportation end-user diesel and jet prices from AEO 2026 Table 12, keeping the naphtha anchors at 75% of wholesale gasoline and all other inputs and draws fixed.
+Run the same four experiments using the transportation end-user diesel and jet prices from AEO 2026 Table 12, keeping naphtha at 75% of each simulated wholesale gasoline price and all other inputs and draws fixed.
 
 ```sh
 RD_AAF_PRICE_BASIS=end_user Rscript --vanilla code/run_all.R
