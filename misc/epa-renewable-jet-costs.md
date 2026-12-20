@@ -91,6 +91,26 @@ for (price in c(1.61, 4.64) * 321.943 / 313.689) {
 
 </details>
 
+## How much does the soybean oil cost?
+
+EPA’s [2026 feedstock table](https://www.epa.gov/system/files/documents/2026-03/420r26011.pdf#page=354) distinguishes three prices in 2024 dollars. **Which price applies depends on the policy question.**
+
+- **42¢/lb without the Renewable Fuel Standard (RFS).** EPA starts with the February 2025 USDA projections, converts them to 2024 dollars and [adjusts for the different crude oil prices assumed by USDA and EIA](https://www.epa.gov/system/files/documents/2026-03/420r26011.pdf#page=353).
+- **49¢/lb under the 2025 baseline.** EPA holds the 2025 average price fixed.
+- **66¢/lb in the 2026 control case.** EPA projects that biofuel producers will use 84% more soybean oil than in 2025. Applying the [demand and price relationship in §9.3](https://www.epa.gov/system/files/documents/2026-03/420r26011.pdf#page=342) raises the price by about 34% from 49¢. This is the price behind the **$5.07 of soybean oil per RD gallon** in §10.1.2.4.
+
+We use the [February 2026 USDA projections, Table 11](https://www.ers.usda.gov/media/20856/oce-2026-1.pdf#page=49), directly. The [replication](../code/refinery.R) assigns each [nominal price](../data/usda_soybean_oil_prices.csv) to its October–September marketing year. We convert it to 2025 dollars by multiplying by the [AEO 2026 baseline GDP price index](../data/aeo2026_gdp_price_index.csv) for 2025 divided by the index for the calendar year of purchase. All fuel price paths face the same soybean oil price. We hold the September 2036 real price constant through December 2048.
+
+| Replication period | 2025 cents per lb | Cost per 100 kg of oil | Oil cost per specialist RD gallon |
+|:---|---:|---:|---:|
+| January 2029 | 42.62¢ | $93.95 | $3.20 |
+| September 2036 onward | 34.40¢ | $75.83 | $2.58 |
+| Discounted average over 240 months | 36.88¢ | $81.30 | $2.77 |
+
+Each batch uses 220.46 lb of oil and the specialist produces 29.40 gallons of RD. The last row weights monthly costs at the study’s 12% annual discount rate. EPA’s 66¢/lb is about 67.74¢/lb in 2025 dollars. Applying that price to the same batch would cost **$149.33**. This illustration holds the quantity fixed. The EPA policy case and the USDA path cover different years.
+
+Soybean oil matters for [whether each plant covers its costs](../code/experiment_1_break_even.R). In Experiment 2, both plants buy the same 100 kg each month at the same price. Subtracting one margin from the other cancels the oil bill. Hydrogen use and product sales can differ across settings, so those differences remain.
+
 ## How do hydrogen and capital costs compare?
 
 **Hydrogen.** EPA estimates the cost of producing hydrogen from natural gas by steam methane reforming. The RD plant uses about 2,000 standard cubic feet (scf) per barrel of oil. The hydrocracker uses an additional 250 scf per barrel of incoming RD. The two stages have different input streams and EPA assigns them different hydrogen prices.
